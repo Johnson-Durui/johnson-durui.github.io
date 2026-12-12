@@ -1415,3 +1415,10 @@ test('Buffer check only counts the current buffered range, including the end of 
   assert.ok(!hasBuffer({ currentTime: 14, duration: 36, buffered }));
   assert.ok(hasBuffer({ currentTime: 35.4, duration: 36, buffered }));
 });
+
+test('The about artwork uses a document-relative image even when the built CSS lives in assets/', () => {
+  const page = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
+  assert.match(page, /<img\b[^>]*\bsrc="\.\/media\/light\/scatter\.webp"/);
+  const photo = publicAsset('media/light/scatter.webp');
+  assert.equal(photo.toString('ascii', 8, 12), 'WEBP');
+});

@@ -155,7 +155,8 @@ function ProjectIndex({ locale }: { locale: Locale }) {
 function Colophon({ locale }: { locale: Locale }) {
   const zh = locale === 'zh';
   return (
-    <footer id="method" aria-labelledby="about-title" className="about inset" style={{ '--ending': 'url("./media/light/scatter.webp")' } as CSSProperties}>
+    <footer id="method" aria-labelledby="about-title" className="about inset">
+      <img className="last-frame" src="./media/light/scatter.webp" width="1440" height="810" loading="lazy" decoding="async" alt="" />
       <div className="about-text">
         <h2 id="about-title">{zh ? '关于我' : <>About <em>me</em></>}</h2>
         <p>{zh ? '我是 Johnson Du。我的工作从一个个具体的问题开始。读到热平衡这一页，能不能直接动手做实验？几个 AI 一起写代码时，怎样让它们互相检查？' : 'I’m Johnson Du. My work revolves around concrete questions. What if you could run an experiment right on the page where you first read about thermal balance? How can a team of agents check each other’s code?'}</p>
