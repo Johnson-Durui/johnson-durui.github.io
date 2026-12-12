@@ -65,34 +65,41 @@ export function viewingConditions() {
 
 type Transfer = Pick<PerformanceResourceTiming, 'transferSize' | 'encodedBodySize' | 'responseStart' | 'responseEnd'>;
 
-// The 1080p cinema cut targets just under 6 Mbps. A cold network estimate can be pessimistic,
-// so also consider substantial, uncached transfers that this page already made.
-export function canStreamFullHD(downlink: number | undefined, resources: readonly Transfer[]) {
-  const requiredMbps = 7;
-  if (downlink === undefined || downlink >= requiredMbps) return true;
-  return resources.some(({ transferSize, encodedBodySize, responseStart, responseEnd }) => {
-    if (!transferSize || encodedBodySize < 65536 || responseEnd <= responseStart) return false;
-    return encodedBodySize * 8 / (responseEnd - responseStart) / 1000 >= requiredMbps;
-  });
+// Fall back to observed transfers on a cold connection. Tiny or cached files
+// are not representative of the bandwidth available for continuous playback.
+function availableMbps(downlink: number | undefined, resources: readonly Transfer[]) {
+  let rate = downlink ?? 10;
+  for (const { transferSize, encodedBodySize, responseStart, responseEnd } of resources) {
+    if (!transferSize || encodedBodySize < 65536 || responseEnd <= responseStart) continue;
+    rate = Math.max(rate, encodedBodySize * .008 / (responseEnd - responseStart));
+  }
+  return rate;
 }
 
-// A portrait frame can be just as expensive as landscape at the same pixel
-// count. Select for the connection as well as orientation on the first play.
-export function filmQuality(
-  { tall, downlink, lean }: Pick<ReturnType<typeof viewingConditions>, 'tall' | 'downlink' | 'lean'>,
-  width: number,
-  resources: readonly Transfer[],
-) {
-  const full = canStreamFullHD(downlink, resources);
-  if (tall) return !lean && (full || (downlink ?? 10) >= 5.8) ? 'vertical' : 'tall720';
-  if (lean || (!full && (downlink ?? 10) < 3.5)) return '540';
-  return width >= 980 && full ? '1080' : '720';
+type Conditions = Pick<ReturnType<typeof viewingConditions>, 'tall' | 'lean' | 'downlink' | 'conserve'>;
+
+export function introFile({ tall, lean, conserve, downlink }: Conditions, width: number, resources: readonly Transfer[]) {
+  const rate = availableMbps(downlink, resources);
+  const lite = conserve || rate < (tall ? 3 : 2.65);
+  if (tall) return lite ? 'intro-540-tall.mp4' : 'intro-tall.mp4';
+  if (lite) return 'intro-540.mp4';
+  return !lean && width >= 960 && rate >= 7 ? 'intro.mp4' : 'intro-small.mp4';
 }
 
-export function hasBuffer(video: HTMLVideoElement) {
+export function filmQuality({ tall, lean, downlink }: Conditions, width: number, resources: readonly Transfer[]) {
+  const rate = availableMbps(downlink, resources);
+  if (tall) {
+    if (lean || rate < 3.1) return 'tall540';
+    return rate >= 5.8 ? 'vertical' : 'tall720';
+  }
+  if (lean || rate < 3.5) return '540';
+  return width >= 980 && rate >= 7 ? '1080' : '720';
+}
+
+export function hasBuffer(video: HTMLVideoElement, seconds = 2) {
   // Some browsers stop preloading until play() even when preload is set to auto.
   if (video.networkState === video.NETWORK_IDLE && video.readyState >= video.HAVE_FUTURE_DATA) return true;
-  const end = Math.min(video.currentTime + 2, video.duration - .08);
+  const end = Math.min(video.currentTime + seconds, video.duration - .08);
   const ranges = video.buffered;
   for (let i = 0; i < ranges.length; i++) {
     if (ranges.start(i) <= video.currentTime && ranges.end(i) >= end) return true;

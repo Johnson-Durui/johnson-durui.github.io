@@ -10,14 +10,14 @@ import './portfolio.css';
 type Filter = keyof typeof categories;
 const options = Object.keys(categories) as Filter[];
 
-function Project({ item, locale, open }: { item: Feature; locale: Locale; open: () => void }) {
+function Project({ item, locale, open, loadArt }: { item: Feature; locale: Locale; open: () => void; loadArt: boolean }) {
   const zh = locale === 'zh';
   const title = item.name[locale];
   const primary = item.media === 'companion';
   return (
     <article className={'project ' + item.media} id={item.anchor}>
       <button className="cover" type="button" onClick={open} aria-label={(zh ? '观看操作实录 · ' : 'Watch demo · ') + title}>
-        <img src={'./media/work/' + item.media + '-art.webp'} width="1672" height="941" alt="" loading="lazy" decoding="async" />
+        {loadArt && <img src={'./media/work/' + item.media + '-art.webp'} width="1672" height="941" alt="" loading="lazy" decoding="async" />}
         <span className="art-play"><Play size={17} fill="currentColor" strokeWidth={1.2} /></span>
       </button>
       <div className="project-text">
@@ -79,15 +79,28 @@ function Demo({ item, locale }: { item: Feature; locale: Locale }) {
 
 function Showroom({ locale }: { locale: Locale }) {
   const [current, setCurrent] = useState<Feature | null>(null);
+  const showroom = useRef<HTMLElement>(null);
+  const [loadArt, setLoadArt] = useState(false);
+  useEffect(() => {
+    // Native lazy loading can request all three covers on the first screen.
+    // Wait until the work section enters view, before its first image does.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setLoadArt(true);
+      observer.disconnect();
+    }, { rootMargin: '0px 0px -1px' });
+    observer.observe(showroom.current!);
+    return () => observer.disconnect();
+  }, []);
   const zh = locale === 'zh';
   return (
-    <section className="works inset" aria-labelledby="work-heading" id="flagships">
+    <section ref={showroom} className="works inset" aria-labelledby="work-heading" id="flagships">
       <div className="spread-title">
         <h2 id="work-heading">{zh ? '精选作品' : <>Selected <em>work</em></>}</h2>
         <a href="#projects">{zh ? '查看全部项目' : 'All projects'} <ArrowRight size={21} /></a>
       </div>
       <div className="work-set">
-        {featured.map(item => <Project key={item.slug} item={item} locale={locale} open={() => setCurrent(item)} />)}
+        {featured.map(item => <Project key={item.slug} item={item} loadArt={loadArt} locale={locale} open={() => setCurrent(item)} />)}
       </div>
       {current &&
         <Modal locale={locale} label={current.shot[locale]} close={() => setCurrent(null)} className="demo-view">

@@ -1360,6 +1360,9 @@ function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
 }
 
 for (const [file, width, height] of [
+  ['intro-540.mp4', 960, 540],
+  ['intro-540-tall.mp4', 540, 960],
+  ['between-blinks-vertical-540.mp4', 540, 960],
   ['intro.mp4', 1920, 1080],
   ['intro-small.mp4', 1280, 720],
   ['intro-tall.mp4', 720, 1280],
@@ -1444,6 +1447,9 @@ test('Buffer check only counts the current buffered range, including the end of 
   const { hasBuffer } = await loadContent();
   const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 44][i] };
   assert.ok(hasBuffer({ currentTime: 3, duration: 44, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 3, duration: 44, buffered }, 4));
+  assert.ok(hasBuffer({ currentTime: 1, duration: 44, buffered }, 4));
+  assert.ok(hasBuffer({ currentTime: 42, duration: 44, buffered }, 4));
   assert.ok(!hasBuffer({ currentTime: 4, duration: 44, buffered }));
   assert.ok(!hasBuffer({ currentTime: 14, duration: 44, buffered }));
   assert.ok(hasBuffer({ currentTime: 43.4, duration: 44, buffered }));
@@ -1454,7 +1460,8 @@ test('Cinema fits its orientation and leaves headroom on a constrained link', as
   const choose = (tall, downlink, lean = false) => filmQuality({ tall, downlink, lean }, tall ? 390 : 1440, []);
   assert.equal(choose(true, 10), 'vertical');
   assert.equal(choose(true, 4), 'tall720');
-  assert.equal(choose(true, 2.8, true), 'tall720');
+  assert.equal(choose(true, 2.8, true), 'tall540');
+  assert.equal(choose(true, 1.35), 'tall540');
   assert.equal(choose(false, 7.5), '1080');
   assert.equal(choose(false, 4), '720');
   assert.equal(choose(false, 2.8, true), '540');
@@ -1463,8 +1470,34 @@ test('Cinema fits its orientation and leaves headroom on a constrained link', as
   assert.equal(filmQuality({ tall: false, lean: false, downlink: 12 }, 768, []), '720');
 });
 
+test('Opening starts with a still, including when scripts or motion are disabled', () => {
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  const beforeBoot = html.split('<div id="root">')[1].split('</div>')[0];
+  assert.match(beforeBoot, /<picture/);
+  for (const poster of ['sky.webp', 'sky-tall.webp', 'return.webp', 'return-tall.webp']) {
+    assert.ok(beforeBoot.includes('./media/blink/' + poster));
+  }
+  assert.doesNotMatch(beforeBoot, /<video|\.mp4/);
+});
+
+test('Opening resolution matches available bandwidth without overriding data saver', async () => {
+  const { introFile } = await loadContent();
+  const pick = (tall, downlink, lean = false, conserve = false, resources = []) =>
+    introFile({ tall, downlink, lean, conserve }, tall ? 390 : 1440, resources);
+  const fresh = [{ transferSize: 140300, encodedBodySize: 140000, responseStart: 210, responseEnd: 330 }];
+  assert.equal(pick(false, 1.35, true), 'intro-540.mp4');
+  assert.equal(pick(true, 1.35), 'intro-540-tall.mp4');
+  assert.equal(pick(false, 2.8, true), 'intro-small.mp4');
+  assert.equal(pick(true, 4), 'intro-tall.mp4');
+  assert.equal(pick(false, 8), 'intro.mp4');
+  assert.equal(pick(false, 1.5, false, false, fresh), 'intro.mp4');
+  assert.equal(pick(false, 8, true, true, fresh), 'intro-540.mp4');
+  assert.equal(pick(true, 8, true, true, fresh), 'intro-540-tall.mp4');
+});
+
 test('Full HD requires headroom for the cinema version even on a nominal 4G connection', async () => {
-  const { canStreamFullHD } = await loadContent();
+  const { filmQuality } = await loadContent();
+  const canStreamFullHD = (downlink, resources) => filmQuality({ tall: false, lean: false, downlink }, 1280, resources) === '1080';
   const transfer = { transferSize: 200300, encodedBodySize: 200000, responseStart: 300, responseEnd: 500 };
   assert.equal(canStreamFullHD(4, []), false);
   assert.equal(canStreamFullHD(5.5, [{ ...transfer, responseEnd: 600 }]), false);
@@ -1478,7 +1511,7 @@ test('Full HD requires headroom for the cinema version even on a nominal 4G conn
 
 test('A browser that suspends preload can start with playable frames and no active download', async () => {
   const { hasBuffer } = await loadContent();
-  const movie = { currentTime: 0, duration: 36, buffered: { length: 1, start: () => 0, end: () => .7 },
+  const movie = { currentTime: 0, duration: 44, buffered: { length: 1, start: () => 0, end: () => .7 },
     NETWORK_IDLE: 1, HAVE_FUTURE_DATA: 3, networkState: 1, readyState: 3 };
   assert.ok(hasBuffer(movie));
   assert.ok(!hasBuffer({ ...movie, networkState: 2 }));

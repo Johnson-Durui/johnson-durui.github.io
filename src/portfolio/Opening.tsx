@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import type { Locale } from '../types/site';
-import { canStreamFullHD, cueAt, duration, hasBuffer, shots, shotAt, signatureAt, viewingConditions } from './content';
+import { introFile, cueAt, duration, hasBuffer, shots, shotAt, signatureAt, viewingConditions } from './content';
 
 interface Props {
   locale: Locale;
@@ -11,11 +11,8 @@ interface Props {
 }
 
 function mediaSource() {
-  const { tall, lean, downlink } = viewingConditions();
-  if (tall) return './media/blink/intro-tall.mp4';
-  const full = !lean && innerWidth >= 960 &&
-    canStreamFullHD(downlink, performance.getEntriesByType('resource') as PerformanceResourceTiming[]);
-  return full ? './media/blink/intro.mp4' : './media/blink/intro-small.mp4';
+  const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  return './media/blink/' + introFile(viewingConditions(), innerWidth, resources);
 }
 
 const clock = (seconds: number) => '00:' + String(Math.floor(seconds)).padStart(2, '0');
@@ -110,9 +107,10 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       if (!src) selectSource(video, resumeAt.current ?? 0);
       if (intent.current === 'pause') return;
       if (video.error || !video.paused || video.seeking) return;
-      if (!timeout) timeout = window.setTimeout(() => { canBegin = true; run(); }, 4200);
       if (video.readyState < 2 || resumeAt.current !== null) return;
-      if (canBegin || !auto || hasBuffer(video)) {
+      // A slow first byte must not consume the entire startup buffer window.
+      if (!timeout) timeout = window.setTimeout(() => { canBegin = true; run(); }, 3600);
+      if (canBegin || !auto || hasBuffer(video, video.src.includes('540') ? 4 : 2)) {
         clearTimeout(timeout);
         canBegin = true;
         video.play().catch(error => {

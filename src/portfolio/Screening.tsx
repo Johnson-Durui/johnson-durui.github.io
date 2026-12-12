@@ -7,6 +7,7 @@ import './screening.css';
 
 const sources = {
   vertical: './media/blink/between-blinks-vertical.mp4',
+  tall540: './media/blink/between-blinks-vertical-540.mp4',
   tall720: './media/blink/between-blinks-vertical-720.mp4',
   '540': './media/blink/between-blinks-540.mp4',
   '1080': './media/blink/between-blinks.mp4',
@@ -25,7 +26,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
   const previous = useRef({ time: 0, play: true, muted: direct });
   const [quality, setQuality] = useState<Quality>(recommendedQuality);
   const selected = useRef(false);
-  const vertical = quality === 'vertical' || quality === 'tall720';
+  const vertical = quality === 'vertical' || quality === 'tall720' || quality === 'tall540';
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
   const [retry, setRetry] = useState(0);
@@ -46,7 +47,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     let requested = false;
     let giveBufferTime = true;
     const resume = previous.current;
-    const timer = window.setTimeout(() => { giveBufferTime = false; start(); }, 5000);
+    let timer = 0;
     const delayed = window.setTimeout(() => {
       if (!closed && !requested) setStatus('slow');
     }, 14000);
@@ -67,7 +68,10 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
         setStatus('gesture');
         return;
       }
-      if (giveBufferTime && !hasBuffer(media)) return;
+      if (giveBufferTime && !hasBuffer(media, quality === '540' || quality === 'tall540' ? 4 : 2)) {
+        if (!timer) timer = window.setTimeout(() => { giveBufferTime = false; start(); }, 4400);
+        return;
+      }
       done();
       try { await media.play(); }
       catch {
@@ -143,6 +147,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
         }}>
           <option value="vertical">{zh ? '竖 1080p' : '9∶16 1080p'}</option>
           <option value="tall720">{zh ? '竖 720p' : '9∶16 720p'}</option>
+          <option value="tall540">{zh ? '竖 540p' : '9∶16 540p'}</option>
           <option value="1080">1080p</option>
           <option value="720">720p</option>
           <option value="540">540p</option>
