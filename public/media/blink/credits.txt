@@ -1,0 +1,104 @@
+眨眼之间  /  BETWEEN BLINKS
+Johnson Du · 44 s · 30 fps
+
+九道椭圆、海上虹膜和粒子花由三维模型与着色器生成。
+The nine glass rings, celestial iris and particle bloom were created in Blender and WebGL.
+
+地球与月球  /  EARTH AND MOON
+NASA/NOAA · DSCOVR EPIC
+https://svs.gsfc.nasa.gov/11971/
+
+管弦乐采样  /  ORCHESTRAL SAMPLES
+Versilian Studios Chamber Orchestra 2 Community Edition · CC0
+https://github.com/sgossner/VSCO-2-CE
+
+实拍镜头  /  LIVE-ACTION FOOTAGE
+Pexels · https://www.pexels.com/license/
+
+望远镜旁的剪影 · Pavel Danilyuk
+https://www.pexels.com/video/silhouette-of-a-man-and-a-telescope-9121395/
+
+睁眼 · Nitin Khajotia
+https://www.pexels.com/video/close-up-view-of-eye-opening-12041905/
+
+深色水面上的圆形涟漪 · Film Composite
+https://www.pexels.com/video/a-close-up-of-a-water-drop-with-a-circular-shape-16478160/
+
+彩色皂膜流动 · Rafael Minguet Delgado
+https://www.pexels.com/video/vibrant-fluid-motion-on-colorful-soap-film-38584939/
+
+蓝色水母 · Alex Moliski
+https://www.pexels.com/video/mesmerizing-jellyfish-gliding-underwater-36543993/
+
+沙丁鱼群 · JUN HO LEE
+https://www.pexels.com/video/mesmerizing-sardine-bait-ball-underwater-34046687/
+
+水下的鲸 · Sébastien Vincon
+https://www.pexels.com/video/big-animal-swimming-underwater-10377082/
+
+浪筒里的冲浪者 · Daniel Torobekov
+https://www.pexels.com/video/surfer-under-barrel-15456590/
+
+水面金色波光 · umut izgi
+https://www.pexels.com/video/golden-sunlight-on-ocean-waves-at-sunset-38312743/
+
+从粉色圆窗看鸟群 · Physical Pixel
+https://www.pexels.com/video/silhouette-of-birds-against-pink-sky-at-sunset-32057109/
+
+水仙开放 · Ross Harrison
+https://www.pexels.com/video/time-lapse-of-a-blooming-yellow-daffodil-11396868/
+
+向日葵花心 · Zuzanna Musial
+https://www.pexels.com/video/macro-view-of-a-vibrant-sunflower-5108932/
+
+蒲公英形态延时 · Rafael Minguet Delgado
+https://www.pexels.com/video/timelapse-of-dandelion-transformation-37443245/
+
+夕阳下的蒲公英种子 · Kostas Exarhos
+https://www.pexels.com/video/dandelion-seeds-flying-in-a-field-at-sunset-10637669/
+
+相机光圈 · Ricky Esquivel
+https://www.pexels.com/video/camera-lens-aperture-close-up-6028174/
+
+唱片旋转 · Miguel Á. Padriñán
+https://www.pexels.com/video/high-angle-view-of-a-vinyl-in-a-turntable-5983037/
+
+夜间环岛 · Ahmet Kurt
+https://www.pexels.com/video/time-lapse-of-traffic-on-a-roundabout-at-night-12468460/
+
+曼谷立交航拍延时 · Pitipat Usanakornkul
+https://www.pexels.com/video/aerial-hyperlapse-of-traffic-over-big-intersection-bridges-and-ring-road-4k-aerial-view-by-a-drone-over-big-roundabout-in-bangkok-thailand-19298496/
+
+地铁隧道 · Video Fullness
+https://www.pexels.com/video/time-lapse-of-a-subway-tunnel-13384569/
+
+琥珀色虹膜 · Tony Litvyak
+https://www.pexels.com/video/eye-close-up-macro-20042306/
+
+圆规在纸上划圆 · Gustavo Fring
+https://www.pexels.com/video/a-person-using-drawing-compass-8779814/
+
+旧书翻页 · Cyriac von Czapiewski
+https://www.pexels.com/video/close-up-view-of-the-flipping-pages-of-an-old-book-13617608/
+
+手指触碰带水珠的玻璃 · Ricky Esquivel
+https://www.pexels.com/video/a-close-up-shot-of-a-hand-on-a-wet-glass-4347622/
+
+油与颜料的流体纹样 · StefWithAnF
+https://www.pexels.com/video/vibrant-fluid-patterns-colorful-oil-and-ink-29372111/
+
+彩色液体混合 · Dan Cristian Pădureț
+https://www.pexels.com/video/colored-liquids-mixing-in-slow-motion-15432090/
+
+水珠落入水面 · Film Composite
+https://www.pexels.com/video/a-water-drop-is-shown-in-the-water-16478020/
+
+逆光下手掌触水 · cottonbro studio
+https://www.pexels.com/video/moving-hand-over-water-10678275/
+
+字体  /  TYPE
+Manrope · Instrument Serif · Noto Serif SC
+SIL Open Font License 1.1
+
+出镜人物仅为影片角色。以上署名仅注明素材来源。
+People shown appear in illustrative footage. Credits identify the source of the material and imply no endorsement.

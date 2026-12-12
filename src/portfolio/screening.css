@@ -55,3 +55,33 @@
   .screening h3{font-size:14px}
   .screening .subtitle span{display:none}
 }
+
+.scene{margin-top:20px}
+.scene b{letter-spacing:.04em;color:#fff}
+#scene-list .scene p{margin:5px 0}
+.scene q{color:#ffdabf}
+.portrait-film .film-notes{font-size:12.5px}
+
+@media(max-width:410px){
+  .portrait-film header{gap:8px;padding-inline:12px 53px}
+  .portrait-film select{max-width:90px;font-size:12px}
+  .portrait-film h3{font-size:14px}
+  .portrait-film .dismiss{right:5px}
+}
+
+/* Keep video controls and the first paragraph visible when the notes open. */
+.film-notes:has(details[open]){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-top:45px}
+.film-notes details[open] summary{position:sticky;top:0;background:#10131c;color:#ffdabf;z-index:1}
+#scene-list .scene:first-child{margin-top:6px}
+@media(max-width:759px),(max-aspect-ratio:1/1){
+  .screening:has(details[open]) video{max-height:40svh;object-fit:contain}
+  .film-notes:has(details[open]){max-height:calc(54svh - 68px);display:block;padding-block:0 14px}
+}
+@media(min-width:760px) and (aspect-ratio > 1/1){
+  .screening:has(details[open]){width:min(95vw,1700px,180svh)}
+  .portrait-film:has(details[open]){width:min(95vw,95svh,945px)}
+  .screening .viewer-body:has(details[open]){display:grid;grid-template-columns:minmax(0,1fr) min(42%,clamp(258px,28vw,408px))}
+  .screening:has(details[open]) header{grid-column:1/-1}
+  .screening:has(details[open]) .projection video{max-height:calc(94svh - 72px)}
+  .film-notes:has(details[open]){display:block;contain:size;min-height:0;padding-block:0 16px}
+}

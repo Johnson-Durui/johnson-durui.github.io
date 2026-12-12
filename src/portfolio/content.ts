@@ -11,18 +11,41 @@ export const nav = [
 ] as const;
 
 export const shots = [
-  { frame: 0, target: 'flagships', action: { zh: '探索作品', en: 'Explore work' }, start: 0, end: 8, zh: '初光', en: 'First Light',
-    line: { zh: '我用代码探索量子世界，\n也为学习与协作设计 AI 工具。', en: 'I explore quantum systems and build AI tools for learning and collaboration.' } },
-  { frame: 1, target: 'quantum', action: { zh: '动手做实验', en: 'Try the lab' }, start: 8, end: 16, zh: '叠加', en: 'Superposition',
-    line: { zh: '我用 QuantumVista 模拟量子态，\n观察它如何变化。', en: 'With QuantumVista, I simulate how quantum states change.' } },
-  { frame: 2, target: 'flagship-apex-cluster', action: { zh: '查看协作', en: 'See the team' }, start: 16, end: 24, zh: '群飞', en: 'In Concert',
-    line: { zh: '在 ApexCluster 里，多个智能体\n分头写代码，交叉审查。', en: 'In ApexCluster, agents work in parallel and review each other’s code.' } },
-  { frame: 3, target: 'flagship-companion-space', action: { zh: '走进课堂', en: 'See the class' }, start: 24, end: 36, zh: '绽放', en: 'In Bloom',
-    line: { zh: '在伴学空间里，一页课本\n可以变成一场亲手做的实验。', en: 'Companion Space turns a page of your textbook into a hands-on experiment.' } },
+  { frame: 0, start: 0, end: 8, zh: '眨眼', en: 'Blink',
+    line: { zh: '观星的人伸手指向海上的光圈。眼睛睁开，水滴落下，涟漪里泛起颜色。',
+      en: 'A stargazer reaches for a ring of light above the sea. An eye opens. A drop falls, sending ripples through a wash of color.' } },
+  { frame: 1, start: 8, end: 18, zh: '花开', en: 'Bloom',
+    line: { zh: '九道玻璃环彼此穿过。光点聚成花苞，花瓣展开，水母舒展身体。',
+      en: 'Nine glass rings turn through each other. Points of light form a bud. Its petals open into the bell of a jellyfish.' } },
+  { frame: 2, start: 18, end: 28, zh: '同梦', en: 'Drift',
+    line: { zh: '鱼群转向，鲸游向水面。冲浪者穿过浪花。海面一闪，月亮从地球前方经过。',
+      en: 'A school of fish turns. A whale rises, a surfer glides through a wave, and sunlight scatters on the sea. The Moon crosses the face of Earth.' } },
+  { frame: 3, start: 28, end: 44, zh: '回望', en: 'Return',
+    line: { zh: '鸟群、花心、镜头和唱片围绕同一个圆心接连闪过。手指离开水面，海上的光圈再次出现。画面落在 Johnson Du 的名字上。',
+      en: 'Birds, flowers, a lens and a spinning record share a center. A hand lifts out of the water. The ring of light returns over the sea beside the name Johnson Du.' } },
 ] as const;
-export const duration = 36;
+export const duration = 44;
+export const signatureAt = 40.6;
+
 export function shotAt(time: number) {
   return shots.find((shot) => time < shot.end) ?? shots[3];
+}
+
+// Frame boundaries keep the two languages in sync with the 30 fps master.
+export const cues = [
+  { start: 55, end: 103, zh: '眨一下眼。', en: 'Blink.' },
+  { start: 108, end: 176, zh: '你错过了什么？', en: 'What did you miss?' },
+  { start: 195, end: 275, zh: '一滴水', en: 'A drop of water' },
+  { start: 325, end: 412, zh: '开出了花。', en: 'came into bloom.' },
+  { start: 538, end: 595, zh: '一群鱼', en: 'A school of fish' },
+  { start: 600, end: 653, zh: '做了同一个梦。', en: 'shared a single dream.' },
+  { start: 1087, end: 1145, zh: '有些瞬间，', en: 'There are moments' },
+  { start: 1149, end: 1218, zh: '我想再看一遍。', en: 'I want to see again.' },
+] as const;
+
+export function cueAt(seconds: number) {
+  const frame = Math.floor(seconds * 30 + 0.0001);
+  return cues.find(({ start, end }) => frame >= start && frame < end);
 }
 
 export function initialLocale(): Locale {
@@ -42,7 +65,7 @@ export function viewingConditions() {
 
 type Transfer = Pick<PerformanceResourceTiming, 'transferSize' | 'encodedBodySize' | 'responseStart' | 'responseEnd'>;
 
-// The 1080p cut averages 6.14 Mbps. A cold network estimate can be pessimistic,
+// The 1080p cinema cut targets just under 6 Mbps. A cold network estimate can be pessimistic,
 // so also consider substantial, uncached transfers that this page already made.
 export function canStreamFullHD(downlink: number | undefined, resources: readonly Transfer[]) {
   const requiredMbps = 7;
@@ -51,6 +74,19 @@ export function canStreamFullHD(downlink: number | undefined, resources: readonl
     if (!transferSize || encodedBodySize < 65536 || responseEnd <= responseStart) return false;
     return encodedBodySize * 8 / (responseEnd - responseStart) / 1000 >= requiredMbps;
   });
+}
+
+// A portrait frame can be just as expensive as landscape at the same pixel
+// count. Select for the connection as well as orientation on the first play.
+export function filmQuality(
+  { tall, downlink, lean }: Pick<ReturnType<typeof viewingConditions>, 'tall' | 'downlink' | 'lean'>,
+  width: number,
+  resources: readonly Transfer[],
+) {
+  const full = canStreamFullHD(downlink, resources);
+  if (tall) return !lean && (full || (downlink ?? 10) >= 5.8) ? 'vertical' : 'tall720';
+  if (lean || (!full && (downlink ?? 10) < 3.5)) return '540';
+  return width >= 980 && full ? '1080' : '720';
 }
 
 export function hasBuffer(video: HTMLVideoElement) {

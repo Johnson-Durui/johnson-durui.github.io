@@ -1,12 +1,12 @@
-# Johnson Du · 循光 / Following Light
+# Johnson Du · 眨眼之间 / Between Blinks
 
-[打开个人站](https://johnson-durui.github.io/) · [观看 36 秒短片](https://johnson-durui.github.io/?film=1) · [English](https://johnson-durui.github.io/?lang=en) · [互动实验室](https://johnson-durui.github.io/#quantum)
+[打开个人站](https://johnson-durui.github.io/) · [观看 44 秒短片](https://johnson-durui.github.io/?film=1) · [English](https://johnson-durui.github.io/?lang=en) · [互动实验室](https://johnson-durui.github.io/#quantum)
 
-[![蓝金日蚀下的湖岸，Johnson Du 个人站](public/social.jpg)](https://johnson-durui.github.io/)
+[![星空与海面之间，Johnson Du 个人站](public/social.jpg)](https://johnson-durui.github.io/)
 
-两束光相遇，一定会更亮吗？一群飞鸟如何同时转向？一页课本能不能变成一堂实验课？
+眨一下眼。你错过了什么？一滴水开出了花。一群鱼做了同一个梦。
 
-从《循光》出发，试试[伴学空间](https://johnson-durui.github.io/Companion-Space/demo/)、[ApexCluster](https://johnson-durui.github.io/ApexCluster/) 和[法硕真题关系网](https://johnson-durui.github.io/law-exam-atlas/)。量子实验的相关代码收录在 [QuantumVista 与 QShield](https://github.com/Johnson-Durui/QuantumVista-QShield)。
+看完《眨眼之间》，可以试试[伴学空间](https://johnson-durui.github.io/Companion-Space/demo/)、[ApexCluster](https://johnson-durui.github.io/ApexCluster/) 和[法硕真题关系网](https://johnson-durui.github.io/law-exam-atlas/)。量子实验的相关代码收录在 [QuantumVista 与 QShield](https://github.com/Johnson-Durui/QuantumVista-QShield)。
 
 ## 快速启动
 
@@ -46,11 +46,12 @@ npm run preview
 
 ## 影片与实验
 
-开场日蚀、折射、群鸟和纸莲用 AI 辅助创作的场景底图与程序化光效、三维粒子和分层动画合成。横竖屏分别取景。作品封面是概念画面，点击后可看从各项目公开演示录制的真实操作。
+一只眼睛睁开，水滴在水面画出第一个圆。站点标志里的九道椭圆被做成旋转的玻璃环，随后散成光点。花朵、水母、地月与镜头用同一条弧线接起，片尾回到海边。横屏和竖屏分别构图。项目界面只在作品区按需播放。
 
-- [开场与短片](public/media/light) 使用 H.264 / AAC、30 fps 并将 MP4 元数据前置。首页开场默认静音，访客可以跳转镜头、暂停和开声音。离开首屏会暂停。减少动态、节省流量或 2G 模式下先显示海报。
-- 点击「观看短片」再加载带片名和真实界面的剪辑。支持 1080p、720p 和独立的 9∶16 竖版。横屏按视口和带宽选择初始清晰度，可随时手动切换。带宽估算只使用浏览器提供的连接信息和已下载的本站资源，不额外下载测速文件。播放器有英文字幕、文字版与下载入口。直达链接默认静音。
+- [开场与短片](public/media/blink) 共 44 秒，每秒 30 帧，使用 H.264 / AAC，MP4 元数据前置。首页配有中英文逐帧定时的文字，默认静音。可以开启声音、跳转章节、暂停或跳过。离开首屏会暂停，减少动态、节省流量或 2G 模式下先显示海报。
+- [影院模式](https://johnson-durui.github.io/?film=1) 提供横屏 1080p、720p、540p 和竖屏 1080p、720p，支持切换清晰度、英文字幕、文字版和下载。直达链接默认静音。首次播放根据屏幕与浏览器提供的网络信息、本站已有资源的加载速度选择版本，无需额外测速。
+- 海上光圈、玻璃环与粒子花由程序生成。地月影像来自 NASA/NOAA，实拍素材来自 Pexels，详见[片源与署名](public/media/blink/credits.txt)。
 - [作品操作片段](public/media/work) 为 1280 × 720 静音短视频。课堂与协作片段来自公开的示范课与任务回放。
 - 干涉示意使用两束等强相干光。探测点归一化光强为 cos²(Δφ / 2)。画面用颜色区分波形，计算不依赖颜色。单量子比特采用计算基，P(0) = cos²(θ / 2)，P(1) = sin²(θ / 2)。这些都是浏览器内的教学模型。
 
-原创器乐配乐使用 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 管弦乐采样（CC0）。英文字体 Manrope 和 Instrument Serif 随站点自托管，授权文件见 [fonts](public/fonts/)。
+原创器乐配乐使用 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 管弦乐采样（CC0）。英文字体 Manrope 和 Instrument Serif，以及为片中文字制作的 Tide Text 中文字形子集由本站托管，授权文件见 [fonts](public/fonts/)。

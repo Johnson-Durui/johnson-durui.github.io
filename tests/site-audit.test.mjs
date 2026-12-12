@@ -1230,7 +1230,7 @@ test('Homepage self-hosts its fonts with matching SIL Open Font Licenses', () =>
   }
 });
 
-test('Homepage has a contiguous four-shot timeline with bilingual copy and chapter stills', async () => {
+test('Homepage has four continuous bilingual movements and the same duration as the film', async () => {
   const { duration, shots, shotAt } = await loadContent();
   assert.equal(shots.length, 4);
   let cursor = 0;
@@ -1243,13 +1243,44 @@ test('Homepage has a contiguous four-shot timeline with bilingual copy and chapt
     for (const locale of ['zh', 'en']) {
       assert.ok(shot[locale].trim() && shot.line[locale].trim());
     }
-    const still = publicAsset('media/light/shot-' + index + '.webp');
-    assert.equal(still.toString('ascii', 0, 4), 'RIFF');
-    assert.equal(still.toString('ascii', 8, 12), 'WEBP');
     cursor = shot.end;
   }
+  assert.equal(duration, 44);
   assert.equal(cursor, duration);
   assert.equal(shotAt(duration), shots.at(-1));
+});
+
+test('The restrained opening uses paired posters and no project thumbnails', () => {
+  for (const cover of ['sky', 'return']) for (const type of ['', '-tall']) {
+    const still = publicAsset('media/blink/' + cover + type + '.webp');
+    assert.equal(still.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(still.toString('ascii', 8, 12), 'WEBP');
+  }
+  const page = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
+  assert.doesNotMatch(page, /media\/work|film-still|media\/light|shot-\d|\bloop\b/);
+  assert.equal(publicAsset('fonts/TideText.woff').toString('ascii', 0, 4), 'wOFF');
+  assert.match(publicAsset('fonts/TideText-OFL.txt').toString('utf8'), /SIL OPEN FONT LICENSE\s+Version 1\.1/i);
+});
+
+test('Every bilingual title is timed to the cut and the English subtitle track', async () => {
+  const { cues, cueAt, duration, signatureAt } = await loadContent();
+  const text = publicAsset('media/blink/en.vtt').toString('utf8').replaceAll('\r', '');
+  const stamp = f => '00:00:' + (f / 30).toFixed(3).padStart(6, '0');
+  assert.equal(cues.length, 8);
+  assert.equal(cueAt(0), undefined);
+  let last = 0;
+  for (const cue of cues) {
+    assert.ok(cue.start >= last && cue.end > cue.start && cue.end <= signatureAt * 30);
+    assert.ok(cue.zh && cue.en);
+    assert.equal(cueAt(cue.start / 30), cue);
+    assert.equal(cueAt((cue.end - 1) / 30), cue);
+    assert.notEqual(cueAt(cue.end / 30), cue);
+    assert.ok(text.includes(stamp(cue.start) + ' --> ' + stamp(cue.end) + ' line:64%\n' + cue.en + '\n'));
+    last = cue.end;
+  }
+  assert.ok(duration - signatureAt > 3);
+  assert.equal(cueAt(duration), undefined);
+  assert.doesNotMatch(JSON.stringify(cues), /ApexCluster|QuantumVista|Companion Space|伴学空间/i);
 });
 
 test('Homepage social card points at a published JPEG', () => {
@@ -1329,16 +1360,18 @@ function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
 }
 
 for (const [file, width, height] of [
-  ['overture.mp4', 1920, 1080],
-  ['overture-small.mp4', 1280, 720],
-  ['overture-tall.mp4', 720, 1280],
-  ['following-light.mp4', 1920, 1080],
-  ['following-light-720.mp4', 1280, 720],
-  ['following-light-vertical.mp4', 720, 1280],
+  ['intro.mp4', 1920, 1080],
+  ['intro-small.mp4', 1280, 720],
+  ['intro-tall.mp4', 720, 1280],
+  ['between-blinks.mp4', 1920, 1080],
+  ['between-blinks-720.mp4', 1280, 720],
+  ['between-blinks-540.mp4', 960, 540],
+  ['between-blinks-vertical-720.mp4', 720, 1280],
+  ['between-blinks-vertical.mp4', 1080, 1920],
 ]) {
   test('Opening media / ' + file + ' is sized and encoded for web playback', async () => {
     const { duration } = await loadContent();
-    assertWebMp4('media/light/' + file, { width, height, duration, fps: 30, audio: true });
+    assertWebMp4('media/blink/' + file, { width, height, duration, fps: 30, audio: true });
   });
 }
 
@@ -1395,7 +1428,7 @@ test('Lab phase gates have the correct angle and a second Hadamard reads the rel
 });
 
 test('English film subtitles are in order and fit the cut', async () => {
-  const source = publicAsset('media/light/en.vtt').toString('utf8');
+  const source = publicAsset('media/blink/en.vtt').toString('utf8');
   assert.ok(source.startsWith('WEBVTT'));
   const spans = [...source.matchAll(/00:00:(\d{2}\.\d{3}) --> 00:00:(\d{2}\.\d{3})/g)];
   const { duration } = await loadContent();
@@ -1409,14 +1442,28 @@ test('English film subtitles are in order and fit the cut', async () => {
 
 test('Buffer check only counts the current buffered range, including the end of a shot', async () => {
   const { hasBuffer } = await loadContent();
-  const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 36][i] };
-  assert.ok(hasBuffer({ currentTime: 3, duration: 36, buffered }));
-  assert.ok(!hasBuffer({ currentTime: 4, duration: 36, buffered }));
-  assert.ok(!hasBuffer({ currentTime: 14, duration: 36, buffered }));
-  assert.ok(hasBuffer({ currentTime: 35.4, duration: 36, buffered }));
+  const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 44][i] };
+  assert.ok(hasBuffer({ currentTime: 3, duration: 44, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 4, duration: 44, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 14, duration: 44, buffered }));
+  assert.ok(hasBuffer({ currentTime: 43.4, duration: 44, buffered }));
 });
 
-test('Full HD requires headroom for the 6.14 Mbit/s film even on a nominal 4G connection', async () => {
+test('Cinema fits its orientation and leaves headroom on a constrained link', async () => {
+  const { filmQuality } = await loadContent();
+  const choose = (tall, downlink, lean = false) => filmQuality({ tall, downlink, lean }, tall ? 390 : 1440, []);
+  assert.equal(choose(true, 10), 'vertical');
+  assert.equal(choose(true, 4), 'tall720');
+  assert.equal(choose(true, 2.8, true), 'tall720');
+  assert.equal(choose(false, 7.5), '1080');
+  assert.equal(choose(false, 4), '720');
+  assert.equal(choose(false, 2.8, true), '540');
+  assert.equal(choose(false, 2.8), '540');
+  assert.equal(choose(false, 8, true), '540');
+  assert.equal(filmQuality({ tall: false, lean: false, downlink: 12 }, 768, []), '720');
+});
+
+test('Full HD requires headroom for the cinema version even on a nominal 4G connection', async () => {
   const { canStreamFullHD } = await loadContent();
   const transfer = { transferSize: 200300, encodedBodySize: 200000, responseStart: 300, responseEnd: 500 };
   assert.equal(canStreamFullHD(4, []), false);

@@ -42,7 +42,7 @@ export function Masthead({ locale, switchLanguage }: { locale: Locale; switchLan
       <div className="mast-inner">
         <a href="#quantum-stage" className="signature" aria-label={zh ? 'Johnson Du，回到首页' : 'Johnson Du, home'} onClick={() => setOpen(false)}>
           <img src="./iris.svg" alt="" width="39" height="39" />
-          <span>Johnson-Durui</span>
+          <span lang="en">Johnson <em>Du</em></span>
         </a>
         <nav aria-label={zh ? '主导航' : 'Main'} className="wide-nav">
           {nav.map(item => <a key={item.id} href={'#' + item.id}>{item[locale]}</a>)}

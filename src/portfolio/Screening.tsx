@@ -2,21 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Captions, Download, Volume2 } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { canStreamFullHD, hasBuffer, viewingConditions } from './content';
+import { cues, filmQuality, hasBuffer, shots, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
-  vertical: './media/light/following-light-vertical.mp4',
-  '1080': './media/light/following-light.mp4',
-  '720': './media/light/following-light-720.mp4',
+  vertical: './media/blink/between-blinks-vertical.mp4',
+  tall720: './media/blink/between-blinks-vertical-720.mp4',
+  '540': './media/blink/between-blinks-540.mp4',
+  '1080': './media/blink/between-blinks.mp4',
+  '720': './media/blink/between-blinks-720.mp4',
 };
 type Quality = keyof typeof sources;
 function recommendedQuality(): Quality {
-  const { tall, lean, downlink } = viewingConditions();
-  if (tall) return 'vertical';
-  if (lean || innerWidth < 980) return '720';
-  const transfers = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-  return canStreamFullHD(downlink, transfers) ? '1080' : '720';
+  return filmQuality(viewingConditions(), innerWidth, performance.getEntriesByType('resource') as PerformanceResourceTiming[]);
 }
 
 type Status = 'buffer' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
@@ -27,11 +25,11 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
   const previous = useRef({ time: 0, play: true, muted: direct });
   const [quality, setQuality] = useState<Quality>(recommendedQuality);
   const selected = useRef(false);
-  const vertical = quality === 'vertical';
+  const vertical = quality === 'vertical' || quality === 'tall720';
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
   const [retry, setRetry] = useState(0);
-  const title = zh ? '循光' : 'Following Light';
+  const title = zh ? '眨眼之间' : 'Between Blinks';
   const ccLabel = zh ? '英文字幕' : 'English subtitles';
 
   useEffect(() => {
@@ -136,26 +134,28 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
   return (
     <Modal label={title} locale={locale} close={close} className={vertical ? 'screening portrait-film' : 'screening'}>
       <header>
-        <h3>{title}{zh && <em>Following Light</em>}</h3>
+        <h3>{title}{zh && <em>Between Blinks</em>}</h3>
         <button type="button" className="subtitle" aria-pressed={captions} title={ccLabel} aria-label={ccLabel}
           onClick={toggleSubtitles}><Captions size={22} /><span>EN</span></button>
         <select aria-label={zh ? '清晰度' : 'Quality'} value={quality} onChange={event => {
           selected.current = true;
           changeSource(event.target.value as Quality);
         }}>
-          <option value="vertical">{zh ? '竖版' : '9∶16'}</option>
+          <option value="vertical">{zh ? '竖 1080p' : '9∶16 1080p'}</option>
+          <option value="tall720">{zh ? '竖 720p' : '9∶16 720p'}</option>
           <option value="1080">1080p</option>
           <option value="720">720p</option>
+          <option value="540">540p</option>
         </select>
       </header>
       <div className="projection">
-        <video ref={video} controls playsInline preload="auto" poster={vertical ? './media/light/dawn-tall.webp' : './media/light/dawn.webp'}
-          width={vertical ? 720 : 1920} height={vertical ? 1280 : 1080} aria-label={title} aria-describedby="scene-list"
+        <video ref={video} controls playsInline preload="auto" poster={vertical ? './media/blink/sky-tall.webp' : './media/blink/sky.webp'}
+          width={vertical ? 1080 : 1920} height={vertical ? 1920 : 1080} aria-label={title} aria-describedby="scene-list"
           onVolumeChange={event => {
             const muted = event.currentTarget.muted;
             setStatus(state => state === 'muted' && !muted ? 'ready' : state);
           }}>
-          <track src="./media/light/en.vtt" kind="subtitles" srcLang="en" label="English" default={!zh} />
+          <track src="./media/blink/en.vtt" kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
         {status === 'muted' && <button type="button" className="listen" onClick={() => { video.current!.muted = false; }}>
@@ -164,17 +164,21 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           <p>{status === 'slow' ? (zh ? '网络较慢，影片还在加载。' : 'This film is taking a while to load.')
             : (zh ? '影片暂时无法播放。' : 'Playback is unavailable.')}</p>
           <button type="button" onClick={() => changeSource(quality)}>{zh ? '重试' : 'Retry'}</button>
-          <a href={sources['720']} target="_blank" rel="noreferrer">{zh ? '打开 720p 文件' : 'Open 720p file'}</a>
+          <a href={vertical ? sources.tall720 : sources['720']} target="_blank" rel="noreferrer">{zh ? '打开 720p 文件' : 'Open 720p file'}</a>
         </div>}
       </div>
       <div className="film-notes">
         <details>
-          <summary>{zh ? '影片文字版与配乐' : 'Transcript and score'}</summary>
+          <summary>{zh ? '文字版与片源' : 'Transcript & credits'}</summary>
           <div id="scene-list">
-            <p>{zh ? '晨光映上湖面，日蚀的边缘化作光点。代码能让我们看见什么？' : 'An eclipse above a lake dissolves into stars. What can code help us see?'}</p>
-            <p>{zh ? '两束光相遇，一定会更亮吗？彩色粒子在透镜里叠加。QuantumVista 用模拟呈现相长与相消。' : 'Does light always get brighter when two beams meet? Colored particles overlap in a lens. QuantumVista explores constructive and destructive interference.'}</p>
-            <p>{zh ? '一群飞鸟，如何一同转向？落日下的鸟群切入 ApexCluster 工作区，智能体分头接下 RoomDesk 的任务。' : 'How does a flock turn together? Birds turn above a city. In the ApexCluster workspace, several agents share the RoomDesk build.'}</p>
-            <p>{zh ? '一页书，能变成一堂课吗？纸莲盛开，画面进入伴学空间。调节散热与恒温补偿，让温度回到安全区间。镜头回到日蚀下的湖岸。' : 'Can a page become a lesson? A paper lotus opens. In Companion Space, a student brings the temperature into the target range. The eclipse returns.'}</p>
+            {shots.map(shot => (
+              <div key={shot.frame} className="scene">
+                <b>{'00:' + String(shot.start).padStart(2, '0')} {shot[locale]}</b>
+                <p>{shot.line[locale]}</p>
+                <q>{cues.slice(shot.frame * 2, shot.frame * 2 + 2).map(cue => cue[locale]).join(zh ? '' : ' ')}</q>
+              </div>
+            ))}
+            <p>{zh ? '地月影像来自' : 'Earth and Moon imagery by'} <a href="https://svs.gsfc.nasa.gov/11971/" target="_blank" rel="noreferrer">NASA/NOAA</a>{zh ? '。实拍素材取自' : '. Live-action footage from'} <a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Pexels</a>{zh ? '。' : '. '}<a href="./media/blink/credits.txt" target="_blank" rel="noreferrer">{zh ? '摄影署名' : 'Film credits'}</a></p>
             <p>{zh ? '原创器乐配乐，无对白。管弦乐采样选自' : 'Original instrumental score, no dialogue. Orchestral samples from'} <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 CE</a> (CC0).</p>
           </div>
         </details>
