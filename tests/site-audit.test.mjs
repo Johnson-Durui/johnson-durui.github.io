@@ -1416,6 +1416,28 @@ test('Buffer check only counts the current buffered range, including the end of 
   assert.ok(hasBuffer({ currentTime: 35.4, duration: 36, buffered }));
 });
 
+test('Full HD requires headroom for the 6.14 Mbit/s film even on a nominal 4G connection', async () => {
+  const { canStreamFullHD } = await loadContent();
+  const transfer = { transferSize: 200300, encodedBodySize: 200000, responseStart: 300, responseEnd: 500 };
+  assert.equal(canStreamFullHD(4, []), false);
+  assert.equal(canStreamFullHD(5.5, [{ ...transfer, responseEnd: 600 }]), false);
+  assert.equal(canStreamFullHD(7.5, []), true);
+  assert.equal(canStreamFullHD(undefined, []), true);
+  assert.equal(canStreamFullHD(1.6, [transfer]), true);
+  assert.equal(canStreamFullHD(4, [{ ...transfer, transferSize: 0 }]), false);
+  assert.equal(canStreamFullHD(4, [{ ...transfer, encodedBodySize: 9000, responseEnd: 301 }]), false);
+  assert.equal(canStreamFullHD(4, [{ ...transfer, responseEnd: 300 }]), false);
+});
+
+test('A browser that suspends preload can start with playable frames and no active download', async () => {
+  const { hasBuffer } = await loadContent();
+  const movie = { currentTime: 0, duration: 36, buffered: { length: 1, start: () => 0, end: () => .7 },
+    NETWORK_IDLE: 1, HAVE_FUTURE_DATA: 3, networkState: 1, readyState: 3 };
+  assert.ok(hasBuffer(movie));
+  assert.ok(!hasBuffer({ ...movie, networkState: 2 }));
+  assert.ok(!hasBuffer({ ...movie, readyState: 2 }));
+});
+
 test('The about artwork uses a document-relative image even when the built CSS lives in assets/', () => {
   const page = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
   assert.match(page, /<img\b[^>]*\bsrc="\.\/media\/light\/scatter\.webp"/);

@@ -37,10 +37,25 @@ export function viewingConditions() {
   const network = (navigator as Navigator & { connection?: Network }).connection;
   const conserve = network?.saveData || /2g/.test(network?.effectiveType || '');
   const lean = conserve || network?.effectiveType === '3g' || (network?.downlink ?? 10) < 1.35;
-  return { conserve, lean, tall: matchMedia('(aspect-ratio < 1/1)').matches };
+  return { conserve, lean, downlink: network?.downlink, tall: matchMedia('(aspect-ratio < 1/1)').matches };
+}
+
+type Transfer = Pick<PerformanceResourceTiming, 'transferSize' | 'encodedBodySize' | 'responseStart' | 'responseEnd'>;
+
+// The 1080p cut averages 6.14 Mbps. A cold network estimate can be pessimistic,
+// so also consider substantial, uncached transfers that this page already made.
+export function canStreamFullHD(downlink: number | undefined, resources: readonly Transfer[]) {
+  const requiredMbps = 7;
+  if (downlink === undefined || downlink >= requiredMbps) return true;
+  return resources.some(({ transferSize, encodedBodySize, responseStart, responseEnd }) => {
+    if (!transferSize || encodedBodySize < 65536 || responseEnd <= responseStart) return false;
+    return encodedBodySize * 8 / (responseEnd - responseStart) / 1000 >= requiredMbps;
+  });
 }
 
 export function hasBuffer(video: HTMLVideoElement) {
+  // Some browsers stop preloading until play() even when preload is set to auto.
+  if (video.networkState === video.NETWORK_IDLE && video.readyState >= video.HAVE_FUTURE_DATA) return true;
   const end = Math.min(video.currentTime + 2, video.duration - .08);
   const ranges = video.buffered;
   for (let i = 0; i < ranges.length; i++) {

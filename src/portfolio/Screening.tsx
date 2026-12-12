@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Captions, Download, Volume2 } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { hasBuffer, viewingConditions } from './content';
+import { canStreamFullHD, hasBuffer, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
@@ -12,8 +12,11 @@ const sources = {
 };
 type Quality = keyof typeof sources;
 function recommendedQuality(): Quality {
-  const { tall, lean } = viewingConditions();
-  return tall ? 'vertical' : lean || innerWidth < 980 ? '720' : '1080';
+  const { tall, lean, downlink } = viewingConditions();
+  if (tall) return 'vertical';
+  if (lean || innerWidth < 980) return '720';
+  const transfers = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  return canStreamFullHD(downlink, transfers) ? '1080' : '720';
 }
 
 type Status = 'buffer' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
@@ -82,6 +85,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     media.addEventListener('canplay', start);
     media.addEventListener('seeked', start);
     media.addEventListener('progress', start);
+    media.addEventListener('suspend', start);
     media.addEventListener('play', manual);
     media.addEventListener('error', failure);
     document.addEventListener('visibilitychange', pauseWhenHidden);
@@ -94,6 +98,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       media.removeEventListener('canplay', start);
       media.removeEventListener('seeked', start);
       media.removeEventListener('progress', start);
+      media.removeEventListener('suspend', start);
       media.removeEventListener('play', manual);
       media.removeEventListener('error', failure);
       document.removeEventListener('visibilitychange', pauseWhenHidden);

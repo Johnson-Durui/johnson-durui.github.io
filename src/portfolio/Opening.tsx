@@ -53,6 +53,13 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     const video = reel.current!;
     if (screening) {
       video.pause();
+      // On a cold visit, give the requested film the connection. There is no
+      // earlier frame to preserve if the automatic opening has yet to start.
+      if (intent.current === 'auto' && video.currentTime === 0 && video.networkState === video.NETWORK_LOADING) {
+        video.removeAttribute('src');
+        video.load();
+        setReady(false);
+      }
       return;
     }
     const portrait = matchMedia('(aspect-ratio < 1/1)');
@@ -93,6 +100,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     document.addEventListener('visibilitychange', run);
     portrait.addEventListener('change', run);
     video.addEventListener('progress', run);
+    video.addEventListener('suspend', run);
     video.addEventListener('canplay', run);
     video.addEventListener('seeked', run);
     return () => {
@@ -102,6 +110,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       document.removeEventListener('visibilitychange', run);
       portrait.removeEventListener('change', run);
       video.removeEventListener('progress', run);
+      video.removeEventListener('suspend', run);
       video.removeEventListener('canplay', run);
       video.removeEventListener('seeked', run);
       video.pause();
