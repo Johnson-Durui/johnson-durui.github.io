@@ -1,0 +1,184 @@
+眨眼之间 / BETWEEN BLINKS
+Johnson Du · 72 秒 / 72 s · 30 fps
+
+原创渲染 / ORIGINAL RENDERS
+片头海上的虹膜、粒子花和三维水滴为本片原创渲染。片头结合观星者实拍。
+The opening iris above the sea, the particle bloom and the 3D water drop were rendered for this film. The opening incorporates live-action footage of a stargazer.
+
+片尾由海面飞起的水粒、喷泉与光幕汇成虹膜。水粒仿真与三维渲染为 Johnson Du 的个人短片独立制作。
+At the close, water particles and fountains rise from the sea and meet a curtain of light to form an iris. The 3D sequence was independently simulated and rendered for Johnson Du’s personal film.
+
+电子云为氢原子 3dxy 轨道概率密度 |ψ|² 的原创可视化。科学参考为俄亥俄州立大学化学教学资料。
+The electron cloud is an original visualization of the hydrogen 3dxy orbital probability density |ψ|². Scientific reference: The Ohio State University chemistry resources.
+https://undergrad-ed.chemistry.ohio-state.edu/H-AOs/3dxy.html
+
+群集镜头中的 2,048 只鸟为本片原创三维模拟。参考 Craig Reynolds 的 Boids，用邻近排斥、对齐、聚拢驱动群体运动，并为镜头设计了上升气流。
+The flock uses 2,048 birds rendered for this film. Craig Reynolds’s Boids informed local separation, alignment and cohesion. A directed updraft shapes the shot.
+https://www.red3d.com/cwr/boids/
+
+科研设备静态照片 / RESEARCH EQUIPMENT STILL
+稀释制冷机静态照片 · Dilution refrigerator photograph · NIST
+镜头运动基于静态照片制作。
+Camera motion was created from the still photograph.
+https://www.nist.gov/image/formfactor-dilution-refrigerator
+https://www.nist.gov/copyrights-disclaimers
+
+地月三维重建 / EARTH–MOON RECONSTRUCTION
+地月掠影是根据 14 张 DSCOVR EPIC 实拍图像制作的原创三维重建。
+The Earth–Moon transit is an original 3D reconstruction based on 14 observational images from DSCOVR EPIC.
+源图署名 / Source imagery · NASA/NOAA
+https://svs.gsfc.nasa.gov/11971/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+实拍视频 / LIVE-ACTION FOOTAGE
+Pexels 实拍许可 / License for Pexels footage
+https://www.pexels.com/license/
+
+望远镜旁的剪影 · Observer by a telescope · Pavel Danilyuk
+https://www.pexels.com/video/silhouette-of-a-man-and-a-telescope-9121395/
+
+睁眼 · Eye opening · Nitin Khajotia
+https://www.pexels.com/video/close-up-view-of-eye-opening-12041905/
+
+深色水面上的圆形涟漪 · Circular ripples on dark water · Film Composite
+https://www.pexels.com/video/a-close-up-of-a-water-drop-with-a-circular-shape-16478160/
+
+彩色皂膜流动 · Colorful liquid soap film · Rafael Minguet Delgado
+https://www.pexels.com/video/vibrant-fluid-motion-on-colorful-soap-film-38584939/
+
+蓝色水母 · Blue jellyfish · Alex Moliski
+https://www.pexels.com/video/mesmerizing-jellyfish-gliding-underwater-36543993/
+
+沙丁鱼群 · School of sardines · JUN HO LEE
+https://www.pexels.com/video/mesmerizing-sardine-bait-ball-underwater-34046687/
+
+水下的鲸 · Whale underwater · Sébastien Vincon
+https://www.pexels.com/video/big-animal-swimming-underwater-10377082/
+
+浪筒里的冲浪者 · Surfer inside a breaking wave · Daniel Torobekov
+https://www.pexels.com/video/surfer-under-barrel-15456590/
+
+水面金色波光 · Golden sunlight on waves · umut izgi
+https://www.pexels.com/video/golden-sunlight-on-ocean-waves-at-sunset-38312743/
+
+国际空间站实拍南极光 · Aurora australis photographed from the ISS · Earth Science and Remote Sensing Unit, NASA Johnson Space Center · Image processing by Marit Jentoft-Nilsen (Global Science and Technology, Inc.)
+https://svs.gsfc.nasa.gov/31281/
+实拍连续照片制成的延时影像 / Time-lapse of consecutive ISS photographs
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+暮色中的金色桥梁 · Golden bridge at twilight · Efrem Efre / Pexels
+https://www.pexels.com/video/aerial-view-of-city-skyline-at-twilight-41179940/
+
+椋鸟群飞 · Starling murmuration · Egor Kunovsky
+https://www.pexels.com/video/flock-of-birds-in-a-murmuration-flight-3851642/
+
+暗处的铅笔草图 · Mechanical pencil sketch in muted light · Everett Bumstead
+https://www.pexels.com/video/a-person-drawing-on-a-paper-5481269/
+
+暖光下的键盘 · Hands typing in warm light · Dawid Tkocz
+https://www.pexels.com/video/close-up-of-hands-typing-on-keyboard-in-dark-room-40271529/
+
+逆光下手掌触水 · A hand touching backlit water · cottonbro studio
+https://www.pexels.com/video/moving-hand-over-water-10678275/
+
+琥珀色虹膜 · Amber iris close-up · Tony Litvyak
+https://www.pexels.com/video/eye-close-up-macro-20042306/
+
+夕阳下的蒲公英种子 · Dandelion seeds in sunset light · Kostas Exarhos
+https://www.pexels.com/video/dandelion-seeds-flying-in-a-field-at-sunset-10637669/
+
+旧书翻页 · Pages of an old book · Cyriac von Czapiewski
+https://www.pexels.com/video/close-up-view-of-the-flipping-pages-of-an-old-book-13617608/
+
+向日葵花心 · Sunflower center · Zuzanna Musial
+https://www.pexels.com/video/macro-view-of-a-vibrant-sunflower-5108932/
+
+相机光圈 · Camera-lens aperture · Ricky Esquivel
+https://www.pexels.com/video/camera-lens-aperture-close-up-6028174/
+
+唱片旋转 · Spinning vinyl record · Miguel Á. Padriñán
+https://www.pexels.com/video/high-angle-view-of-a-vinyl-in-a-turntable-5983037/
+
+地铁隧道 · Subway tunnel · Video Fullness
+https://www.pexels.com/video/time-lapse-of-a-subway-tunnel-13384569/
+
+曼谷立交航拍延时 · Bangkok interchange hyperlapse · Pitipat Usanakornkul
+https://www.pexels.com/video/aerial-hyperlapse-of-traffic-over-big-intersection-bridges-and-ring-road-4k-aerial-view-by-a-drone-over-big-roundabout-in-bangkok-thailand-19298496/
+
+彩色液体混合 · Colored liquids mixing · Dan Cristian Pădureț
+https://www.pexels.com/video/colored-liquids-mixing-in-slow-motion-15432090/
+
+指缝里的夕阳 · Sunlight between fingers · Achraf Alan
+https://www.pexels.com/video/a-close-up-of-a-hand-in-the-sunlight-4476979/
+
+手绘段落 / FIELD NOTES
+铅笔、纸纹和三只鸟的分离与转向以程序逐帧绘制。图解说明模拟中的局部规则，航线并非实测数据。
+An original animated field sketch illustrates two local steering rules. The paths are illustrative.
+
+眨眼里的摄影 / PHOTOGRAPHS IN THE BLINK
+下列摄影作品依据 Unsplash License 使用，逐幅取景、调色并剪入影片。摄影师与出镜者不为本站背书。
+Photography under the Unsplash License, reframed and graded for this film. No endorsement is implied.
+https://unsplash.com/license
+
+a large flock of birds flying over a body of water · Pete Godfrey / Unsplash
+https://unsplash.com/photos/a-large-flock-of-birds-flying-over-a-body-of-water-jKNR--HDA_A
+
+sunlight across trees and mountains · Jonas Verstuyft / Unsplash
+https://unsplash.com/photos/sunlight-across-trees-and-mountains-kL4w5yf8-Ik
+
+landscape photography of dessert · Wolfgang Hasselmann / Unsplash
+https://unsplash.com/photos/landscape-photography-of-dessert-r3PcIxgKX4Q
+
+Green mountains overlook braided river delta · Jonatan Pie / Unsplash
+https://unsplash.com/photos/green-mountains-overlook-braided-river-delta-SM8jExbuRc4
+
+a close up of a leaf's texture · Artak Petrosyan / Unsplash
+https://unsplash.com/photos/a-close-up-of-a-leafs-texture-4zgiTS_qT1k
+
+A close up of a green leafy tree · Vlad Kutepov / Unsplash
+https://unsplash.com/photos/a-close-up-of-a-green-leafy-tree-l6E9RhLXKbc
+
+water droplets on spider web in close up photography · George Rosema / Unsplash
+https://unsplash.com/photos/water-droplets-on-spider-web-in-close-up-photography-yg8pLPTAY8M
+
+A close-up of a deer's eye · Tamás Tokos / Unsplash
+https://unsplash.com/photos/a-close-up-of-a-deers-eye-bwHfiDrq6TI
+
+Hands shaping clay on a pottery wheel · Tuan Nguyen / Unsplash
+https://unsplash.com/photos/hands-shaping-clay-on-a-pottery-wheel-CO9tb7A0PsI
+
+Person holding brown clay pot · Earl Wilcox / Unsplash
+https://unsplash.com/photos/person-holding-brown-clay-pot-nsd1XiLk9NQ
+
+spiral stairs · Joel Filipe / Unsplash
+https://unsplash.com/photos/spiral-stairs-BS1xTOH-eNk
+
+time lapse photo of escalator · Omar Prestwich / Unsplash
+https://unsplash.com/photos/time-lapse-photo-of-escalator-U6XW6BeKuyI
+
+a train traveling down train tracks next to tall buildings · Mathias Reding / Unsplash
+https://unsplash.com/photos/a-train-traveling-down-train-tracks-next-to-tall-buildings-XbRSor417JQ
+
+Spinning ferris wheel light trails · Rafael Garcin / Unsplash
+https://unsplash.com/photos/spinning-ferris-wheel-light-trails-zZkpel6SM-E
+
+a person standing under a tree holding an umbrella · Alex Gruber / Unsplash
+https://unsplash.com/photos/a-person-standing-under-a-tree-holding-an-umbrella-9WNNG9q19LU
+
+Silhouette of a hand touching a wet window · Liana S / Unsplash
+https://unsplash.com/photos/silhouette-of-a-hand-touching-a-wet-window-Vh78FdRlh7E
+
+person in water during daytime · Senya Zhukavin / Unsplash
+https://unsplash.com/photos/person-in-water-during-daytime-Z3ArCos8yyw
+
+macro photography of human eye · v2osk / Unsplash
+https://unsplash.com/photos/macro-photography-of-human-eye-In4XVKhYaiI
+
+原创配乐与声音设计 / ORIGINAL SCORE AND SOUND DESIGN
+乐器采样 / Instrument samples · Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE) · CC0 1.0
+https://versilian-studios.com/vsco-community/
+
+字体 / TYPE
+Manrope · Instrument Serif · Tide Text（Noto Serif SC 字形子集 / a subset of Noto Serif SC）· Noto Sans SC
+SIL Open Font License 1.1
+https://openfontlicense.org/

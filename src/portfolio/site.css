@@ -51,7 +51,7 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 .folio .menu-toggle{display:none}
 #mobile-menu{padding:8px 0 22px}
 #mobile-menu a{display:flex;align-items:center;gap:12px;min-height:51px;border-top:1px solid var(--rule)}
-@font-face{font-family:"Tide Text";src:url('/fonts/TideText.woff') format('woff');font-weight:590;font-display:swap}
+@font-face{font-family:"Tide Text";src:url('/fonts/TideText.woff?v=50') format('woff');font-weight:590;font-display:swap}
 .folio .signature{font-size:21px;font-weight:590;letter-spacing:-.042em}
 .signature em,.opening em,.display-i{font-family:var(--italic);font-style:italic;font-weight:400}
 .signature em{font-size:1.23em;margin-left:.08em}
@@ -74,12 +74,15 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 .film-line{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
   font:590 clamp(24px,min(5.83svh,3.28vw),94px)/1.24 "Tide Text","Songti SC",serif;
-  letter-spacing:.095em;white-space:nowrap;color:#fffaf2;
+  width:max-content;max-width:min(84%,26em);letter-spacing:.095em;text-align:center;
+  text-wrap:balance;overflow-wrap:break-word;color:#fffaf2;
   text-shadow:0 .045em .43em #00050bbf,0 .01em .06em #01071345;
   animation:develop .14s ease-out both
 }
+.film-line[data-lower=true]{top:min(74.7%,calc(100% - 98px))}
 .film-line:lang(en){font-family:var(--bodyfont);letter-spacing:-.04em;font-weight:500}
 .space-credit{position:absolute;left:var(--edge);bottom:calc(84px + max(3svh,16px));font-size:clamp(10px,1.4svh,16px);font-weight:540;letter-spacing:.12em;color:#eef1f7cc}
+.space-credit[data-science=true]{font-size:clamp(12px,1.86svh,23px);letter-spacing:.052em;color:#fff1df;text-shadow:0 1px 6px #040817,0 0 12px #040817}
 .hero-content{position:relative;pointer-events:none;width:fit-content;max-width:100%;opacity:0}
 .opening[data-card=true] .hero-content{pointer-events:auto;opacity:1;animation:focus-in .86s var(--ease) both}
 .opening h1{font-size:clamp(65px,min(8.3vw,15.5svh),176px);font-weight:505;line-height:1.08;letter-spacing:-.062em;white-space:nowrap;margin-left:-.035em}
@@ -98,7 +101,7 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 .discover:hover svg,.scroll-on:hover svg{transform:translateY(5px)}
 .skip-film:hover svg{transform:translateX(4px)}
 .stage-tools{
-  display:grid;grid-template-columns:1fr minmax(295px,35%) 1fr;align-items:center;gap:20px;
+  display:grid;grid-template-columns:1fr minmax(334px,35%) 1fr;align-items:center;gap:20px;
   position:absolute;inset:auto var(--edge) calc(max(4.4svh,26px) + env(safe-area-inset-bottom));
   font-size:13px;letter-spacing:.035em;line-height:1;white-space:nowrap;
   text-shadow:0 1px 8px #0007;
@@ -132,6 +135,10 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 @keyframes focus-in{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes lift{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 
+/* Keep the turn inside the gate on phones taller than the portrait master. */
+@media(max-aspect-ratio:9/16){
+  .opening video[data-flight=true]{object-position:84% center}
+}
 @media(min-aspect-ratio:2/1){
   .opening video,.backplate img{object-position:50% 44%}
 }
@@ -146,7 +153,8 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
   .folio .menu-toggle{display:grid;place-items:center;height:44px;width:44px;margin-right:-10px}
   .folio .hero-actions button,.folio .discover{font-size:14px;height:48px}
   .folio .hero-actions button{padding:0 18px;gap:10px}
-  .stage-tools{grid-template-columns:1fr minmax(190px,38%) 1fr;gap:10px}
+  .stage-tools{grid-template-columns:1fr minmax(306px,45%) 1fr;gap:10px}
+  .chapter span{font-size:11px;letter-spacing:0}
   .stage-tools .playback,.stage-tools .film-actions{gap:15px}
   .stage-tools .watch span{display:none}
   .film-actions .watch{width:40px}
@@ -158,8 +166,10 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 }
 @media(aspect-ratio < 1/1){
   .opening{align-items:end;padding-bottom:calc(max(130px,14.4svh) + env(safe-area-inset-bottom))}
-  .film-line{font-size:min(8.05vw,5.2svh)}
-  .film-line:lang(en){font-size:min(6.95vw,4.6svh)}
+  .film-line{max-width:86%;font-size:min(7.1vw,5svh)}
+  .film-line:lang(en){font-size:min(6.25vw,4.6svh)}
+  .film-line[data-lower=true]{top:70.9%}
+  .space-credit[data-science=true]{font-size:clamp(11px,3.3vw,18px)}
   .opening[data-card=true] .exposure:after{background:linear-gradient(180deg,transparent 29%,#01051091 57%,#020614aa 80%,#02061199)}
   .hero-content{width:100%;text-align:center}
   .opening h1{font-size:min(14.5vw,10.2svh,104px);margin:0}
@@ -198,7 +208,8 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
   .hero-actions{gap:16px}.hero-actions button span{display:none}
   .stage-tools{gap:5px}
   .stage-tools .play-control,.stage-tools .scroll-on,.stage-tools .sound,.film-actions .watch{width:37px;min-height:37px}
-  .stage-tools .chapter{min-width:20px}
+  .stage-tools .chapter{min-width:18px}
+  .stage-tools .skip-film svg{display:none}
   .head-tools{gap:8px}
   .folio .hero-actions button,.folio .discover{font-size:13px}
 }
@@ -212,6 +223,7 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
   .space-credit{bottom:68px}
   .folio .hero-actions button,.folio .discover{height:41px;font-size:13px}
   .film-line{font-size:clamp(18px,5.7svh,31px)}
+  .film-line[data-lower=true]{top:min(68%,calc(100% - 122px))}
   .exposure{background:linear-gradient(#01050eaf,transparent 26% 70%,#010510ba)}
 }
 @media(max-height:375px) and (min-aspect-ratio:1/1){
@@ -223,6 +235,24 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
   .folio .hero-actions button,.folio .discover{height:36px}
   .stage-tools{bottom:7px}
 }
+/* The last drop belongs to the visitor. Keep the control behind navigation and type. */
+.folio .water{position:absolute;inset:0;z-index:-1;width:100%;height:100%;outline:none}
+.water canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.water span{
+  position:absolute;left:71%;top:78%;transform:translate(-50%,-50%);display:flex;align-items:center;
+  gap:10px;min-height:44px;white-space:nowrap;font-size:12px;font-weight:540;letter-spacing:.08em;
+  color:#fff7eb;opacity:.89;text-shadow:0 1px 6px #000,0 0 8px #0008;transition:opacity .32s
+}
+.water svg{filter:drop-shadow(0 1px 4px #020a15)}
+.water:focus-visible span{outline:2px solid #c7f0ff;outline-offset:5px;border-radius:4px}
+.water[data-active=true]:not(:focus-visible) span{opacity:0}
+@media(aspect-ratio < 1/1){
+  .water span{top:min(58%,var(--above-title,45%));left:50%;font-size:11px;gap:7px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:535px){
+  .water span{top:65%;left:76%;font-size:11px}
+}
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .folio *,.folio *:before,.folio *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

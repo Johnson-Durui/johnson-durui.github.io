@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Captions, Download, Volume2 } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { cues, filmQuality, hasBuffer, shots, viewingConditions } from './content';
+import { cuesFor, filmAssets, filmQuality, hasBuffer, shots, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
-  vertical: './media/blink/between-blinks-vertical.mp4',
-  tall540: './media/blink/between-blinks-vertical-540.mp4',
-  tall720: './media/blink/between-blinks-vertical-720.mp4',
-  '540': './media/blink/between-blinks-540.mp4',
-  '1080': './media/blink/between-blinks.mp4',
-  '720': './media/blink/between-blinks-720.mp4',
+  vertical: filmAssets + 'between-blinks-vertical.mp4',
+  tall540: filmAssets + 'between-blinks-vertical-540.mp4',
+  tall720: filmAssets + 'between-blinks-vertical-720.mp4',
+  '540': filmAssets + 'between-blinks-540.mp4',
+  '1080': filmAssets + 'between-blinks.mp4',
+  '720': filmAssets + 'between-blinks-720.mp4',
 };
 type Quality = keyof typeof sources;
 function recommendedQuality(): Quality {
@@ -154,13 +154,13 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
         </select>
       </header>
       <div className="projection">
-        <video ref={video} controls playsInline preload="auto" poster={vertical ? './media/blink/sky-tall.webp' : './media/blink/sky.webp'}
+        <video ref={video} controls playsInline preload="auto" poster={vertical ? filmAssets + 'sky-tall.webp' : filmAssets + 'sky.webp'}
           width={vertical ? 1080 : 1920} height={vertical ? 1920 : 1080} aria-label={title} aria-describedby="scene-list"
           onVolumeChange={event => {
             const muted = event.currentTarget.muted;
             setStatus(state => state === 'muted' && !muted ? 'ready' : state);
           }}>
-          <track src="./media/blink/en.vtt" kind="subtitles" srcLang="en" label="English" default={!zh} />
+          <track src={filmAssets + 'en.vtt'} kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
         {status === 'muted' && <button type="button" className="listen" onClick={() => { video.current!.muted = false; }}>
@@ -180,10 +180,12 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
               <div key={shot.frame} className="scene">
                 <b>{'00:' + String(shot.start).padStart(2, '0')} {shot[locale]}</b>
                 <p>{shot.line[locale]}</p>
-                <q>{cues.slice(shot.frame * 2, shot.frame * 2 + 2).map(cue => cue[locale]).join(zh ? '' : ' ')}</q>
+                <q>{cuesFor(shot).map(cue => cue[locale]).join(zh ? '' : ' ')}</q>
               </div>
             ))}
-            <p>{zh ? '地月影像来自' : 'Earth and Moon imagery by'} <a href="https://svs.gsfc.nasa.gov/11971/" target="_blank" rel="noreferrer">NASA/NOAA</a>{zh ? '。实拍素材取自' : '. Live-action footage from'} <a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Pexels</a>{zh ? '。' : '. '}<a href="./media/blink/credits.txt" target="_blank" rel="noreferrer">{zh ? '摄影署名' : 'Film credits'}</a></p>
+            <p>{zh ? '低温量子实验台照片由' : 'Quantum testbed photograph by'} <a href="https://www.nist.gov/image/formfactor-dilution-refrigerator" target="_blank" rel="noreferrer">NIST</a>{zh ? ' 提供。电子云由程序模拟，呈现氢原子 3dxy 轨道的概率密度。' : '. The electron cloud is a simulation of the probability density of the hydrogen 3dxy orbital.'}</p>
+            <p>{zh ? '地月过境由' : 'The lunar transit was reconstructed from 14'}{' '}<a href="https://svs.gsfc.nasa.gov/11971/" target="_blank" rel="noreferrer">NASA/NOAA</a>{zh ? ' 的 14 张卫星影像重建。极光由国际空间站拍摄，影像来自 ' : ' satellite images. Aurora footage from the International Space Station courtesy of '}<a href="https://svs.gsfc.nasa.gov/31281/" target="_blank" rel="noreferrer">NASA</a>{zh ? '。' : '.'}</p>
+            <p>{zh ? '鸟群模拟参考了 ' : 'The flock simulation draws on '}<a href="https://www.red3d.com/cwr/boids/" target="_blank" rel="noreferrer">Craig Reynolds · Boids</a>{zh ? '。实拍片段选自 ' : '. Additional footage from '}<a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Pexels</a>{zh ? '。片尾摄影及许可见' : '. See photography credits and licenses in '}<a href={filmAssets + 'credits.txt'} target="_blank" rel="noreferrer">{zh ? '完整署名' : 'Film credits'}</a></p>
             <p>{zh ? '原创器乐配乐，无对白。管弦乐采样选自' : 'Original instrumental score, no dialogue. Orchestral samples from'} <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 CE</a> (CC0).</p>
           </div>
         </details>

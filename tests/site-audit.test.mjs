@@ -1230,9 +1230,9 @@ test('Homepage self-hosts its fonts with matching SIL Open Font Licenses', () =>
   }
 });
 
-test('Homepage has four continuous bilingual movements and the same duration as the film', async () => {
+test('Homepage has five continuous bilingual movements and the same duration as the film', async () => {
   const { duration, shots, shotAt } = await loadContent();
-  assert.equal(shots.length, 4);
+  assert.deepEqual(shots.map(shot => shot.start), [0, 8, 18, 28, 52]);
   let cursor = 0;
   for (const [index, shot] of shots.entries()) {
     assert.equal(shot.frame, index);
@@ -1245,14 +1245,14 @@ test('Homepage has four continuous bilingual movements and the same duration as 
     }
     cursor = shot.end;
   }
-  assert.equal(duration, 44);
+  assert.equal(duration, 72);
   assert.equal(cursor, duration);
   assert.equal(shotAt(duration), shots.at(-1));
 });
 
 test('The restrained opening uses paired posters and no project thumbnails', () => {
   for (const cover of ['sky', 'return']) for (const type of ['', '-tall']) {
-    const still = publicAsset('media/blink/' + cover + type + '.webp');
+    const still = publicAsset('media/blink/72/' + cover + type + '.webp');
     assert.equal(still.toString('ascii', 0, 4), 'RIFF');
     assert.equal(still.toString('ascii', 8, 12), 'WEBP');
   }
@@ -1264,23 +1264,62 @@ test('The restrained opening uses paired posters and no project thumbnails', () 
 
 test('Every bilingual title is timed to the cut and the English subtitle track', async () => {
   const { cues, cueAt, duration, signatureAt } = await loadContent();
-  const text = publicAsset('media/blink/en.vtt').toString('utf8').replaceAll('\r', '');
-  const stamp = f => '00:00:' + (f / 30).toFixed(3).padStart(6, '0');
-  assert.equal(cues.length, 8);
+  const [header, ...subtitles] = publicAsset('media/blink/72/en.vtt')
+    .toString('utf8').trim().replaceAll('\r', '').split(/\n{2,}/);
+  assert.equal(header, 'WEBVTT');
+  assert.equal(subtitles.length, cues.length);
+  const stamp = frame => new Date(Math.round(frame * 1000 / 30)).toISOString().slice(11, 23);
   assert.equal(cueAt(0), undefined);
   let last = 0;
-  for (const cue of cues) {
+  for (const [index, cue] of cues.entries()) {
     assert.ok(cue.start >= last && cue.end > cue.start && cue.end <= signatureAt * 30);
     assert.ok(cue.zh && cue.en);
     assert.equal(cueAt(cue.start / 30), cue);
     assert.equal(cueAt((cue.end - 1) / 30), cue);
     assert.notEqual(cueAt(cue.end / 30), cue);
-    assert.ok(text.includes(stamp(cue.start) + ' --> ' + stamp(cue.end) + ' line:64%\n' + cue.en + '\n'));
+    const [timing, ...lines] = subtitles[index].split('\n');
+    const line = [288, 1125, 1214, 1289, 1463, 1625].includes(cue.start) ? '52%' : '64%';
+    assert.equal(timing, stamp(cue.start) + ' --> ' + stamp(cue.end) + ' line:' + line);
+    assert.equal(lines.join(' '), cue.en);
     last = cue.end;
   }
-  assert.ok(duration - signatureAt > 3);
+  assert.equal(duration - signatureAt, 3);
   assert.equal(cueAt(duration), undefined);
   assert.doesNotMatch(JSON.stringify(cues), /ApexCluster|QuantumVista|Companion Space|伴学空间/i);
+});
+
+test('Science labels follow the plates and the last blink plays without text', async () => {
+  const { blinkAt, creditAt, cueAt, cues, cuesFor, flockAt, irisAt, shots, signatureAt, shotAt } = await loadContent();
+  assert.match(creditAt(8).zh, /量子.*NIST/);
+  assert.match(creditAt(9.5).zh, /氢原子.*3dxy.*模拟/);
+  assert.match(creditAt(10).en, /Hydrogen.*Simulation/);
+  assert.equal(creditAt(12), undefined);
+  assert.equal(creditAt(25).en, 'NASA/NOAA');
+  assert.match(creditAt(28).en, /ISS.*NASA/);
+  assert.equal(creditAt(31.2), undefined);
+  assert.deepEqual([flockAt, blinkAt, irisAt, signatureAt], [47.7, 57.4, 65.8, 69]);
+  assert.match(creditAt(flockAt).zh, /2,048.*群集模拟/);
+  assert.equal(creditAt(52), undefined);
+  assert.equal(shotAt(52), shots.at(-1));
+  assert.equal(cueAt(10).zh, '点越密，越可能找到电子。');
+  assert.match(cueAt(32).zh, /桥灯/);
+  assert.match(cueAt(35).zh, /鸟群.*转弯/);
+  assert.match(cueAt(39).zh, /航线/);
+  assert.match(cueAt(41).zh, /靠得太近/);
+  assert.match(cueAt(44).zh, /身边的鸟转向/);
+  assert.match(cueAt(46).zh, /写成代码/);
+  assert.match(cueAt(56).zh, /下一圈涟漪/);
+  assert.match(shots[3].line.zh, /弧线.*空间.*转向.*2,048/);
+  assert.match(shots[3].line.en, /flight path.*neighbors.*2,048/);
+  assert.match(shots.at(-1).line.zh, /18 张新照片.*9 个实拍片段.*三角洲.*叶脉.*唱片.*陶轮.*玻璃.*泳者.*浪头.*虹膜/);
+  assert.match(shots.at(-1).line.en, /Eighteen new photographs.*nine live-action glimpses.*delta.*leaf.*record.*wheel.*glass.*swimmer.*waves.*iris/);
+  const chapters = shots.map(cuesFor);
+  assert.deepEqual(chapters.map(chapter => chapter.length), [2, 3, 1, 7, 2]);
+  assert.deepEqual(chapters.flat(), cues);
+  for (let frame = blinkAt * 30; frame < signatureAt * 30; frame++) {
+    assert.equal(cueAt(frame / 30), undefined);
+    assert.equal(creditAt(frame / 30), undefined);
+  }
 });
 
 test('Homepage social card points at a published JPEG', () => {
@@ -1374,7 +1413,7 @@ for (const [file, width, height] of [
 ]) {
   test('Opening media / ' + file + ' is sized and encoded for web playback', async () => {
     const { duration } = await loadContent();
-    assertWebMp4('media/blink/' + file, { width, height, duration, fps: 30, audio: true });
+    assertWebMp4('media/blink/72/' + file, { width, height, duration, fps: 30, audio: true });
   });
 }
 
@@ -1430,29 +1469,27 @@ test('Lab phase gates have the correct angle and a second Hadamard reads the rel
   near(operate('Z', 'T').probZero, 1);
 });
 
-test('English film subtitles are in order and fit the cut', async () => {
-  const source = publicAsset('media/blink/en.vtt').toString('utf8');
-  assert.ok(source.startsWith('WEBVTT'));
-  const spans = [...source.matchAll(/00:00:(\d{2}\.\d{3}) --> 00:00:(\d{2}\.\d{3})/g)];
-  const { duration } = await loadContent();
-  assert.equal(spans.length, 8);
-  let previous = 0;
-  for (const [, start, end] of spans) {
-    assert.ok(+start >= previous && +end > +start && +end <= duration);
-    previous = +end;
+test('Published film credits preserve the sources for the science plates and score', () => {
+  const credits = publicAsset('media/blink/72/credits.txt').toString('utf8');
+  const photos = credits.split(/\r?\n/).filter(line => line.startsWith('https://unsplash.com/photos/'));
+  assert.equal(new Set(photos).size, 18);
+  assert.match(credits, /72\s*(秒|s).*30 fps/);
+  for (const reference of ['nist.gov/image/formfactor-dilution-refrigerator', 'svs.gsfc.nasa.gov/11971/',
+    'svs.gsfc.nasa.gov/31281/', 'red3d.com/cwr/boids/', 'VSCO', '3dxy', 'unsplash.com/license']) {
+    assert.ok(credits.includes(reference), 'Missing credit for ' + reference);
   }
 });
 
 test('Buffer check only counts the current buffered range, including the end of a shot', async () => {
   const { hasBuffer } = await loadContent();
-  const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 44][i] };
-  assert.ok(hasBuffer({ currentTime: 3, duration: 44, buffered }));
-  assert.ok(!hasBuffer({ currentTime: 3, duration: 44, buffered }, 4));
-  assert.ok(hasBuffer({ currentTime: 1, duration: 44, buffered }, 4));
-  assert.ok(hasBuffer({ currentTime: 42, duration: 44, buffered }, 4));
-  assert.ok(!hasBuffer({ currentTime: 4, duration: 44, buffered }));
-  assert.ok(!hasBuffer({ currentTime: 14, duration: 44, buffered }));
-  assert.ok(hasBuffer({ currentTime: 43.4, duration: 44, buffered }));
+  const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 50][i] };
+  assert.ok(hasBuffer({ currentTime: 3, duration: 50, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 3, duration: 50, buffered }, 4));
+  assert.ok(hasBuffer({ currentTime: 1, duration: 50, buffered }, 4));
+  assert.ok(hasBuffer({ currentTime: 48, duration: 50, buffered }, 4));
+  assert.ok(!hasBuffer({ currentTime: 4, duration: 50, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 14, duration: 50, buffered }));
+  assert.ok(hasBuffer({ currentTime: 49.4, duration: 50, buffered }));
 });
 
 test('Cinema fits its orientation and leaves headroom on a constrained link', async () => {
@@ -1475,7 +1512,7 @@ test('Opening starts with a still, including when scripts or motion are disabled
   const beforeBoot = html.split('<div id="root">')[1].split('</div>')[0];
   assert.match(beforeBoot, /<picture/);
   for (const poster of ['sky.webp', 'sky-tall.webp', 'return.webp', 'return-tall.webp']) {
-    assert.ok(beforeBoot.includes('./media/blink/' + poster));
+    assert.ok(beforeBoot.includes('./media/blink/72/' + poster));
   }
   assert.doesNotMatch(beforeBoot, /<video|\.mp4/);
 });
@@ -1511,7 +1548,7 @@ test('Full HD requires headroom for the cinema version even on a nominal 4G conn
 
 test('A browser that suspends preload can start with playable frames and no active download', async () => {
   const { hasBuffer } = await loadContent();
-  const movie = { currentTime: 0, duration: 44, buffered: { length: 1, start: () => 0, end: () => .7 },
+  const movie = { currentTime: 0, duration: 50, buffered: { length: 1, start: () => 0, end: () => .7 },
     NETWORK_IDLE: 1, HAVE_FUTURE_DATA: 3, networkState: 1, readyState: 3 };
   assert.ok(hasBuffer(movie));
   assert.ok(!hasBuffer({ ...movie, networkState: 2 }));

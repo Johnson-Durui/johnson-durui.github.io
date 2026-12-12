@@ -2,6 +2,7 @@ import type { Locale } from '../types/site';
 
 export const profile = 'https://github.com/Johnson-Durui';
 export const site = 'https://johnson-durui.github.io';
+export const filmAssets = './media/blink/72/';
 
 export const nav = [
   { id: 'flagships', zh: '精选作品', en: 'Work' },
@@ -11,42 +12,71 @@ export const nav = [
 ] as const;
 
 export const shots = [
-  { frame: 0, start: 0, end: 8, zh: '眨眼', en: 'Blink',
+  { frame: 0, firstCue: 0, start: 0, end: 8, zh: '眨眼', en: 'Blink',
     line: { zh: '观星的人伸手指向海上的光圈。眼睛睁开，水滴落下，涟漪里泛起颜色。',
       en: 'A stargazer reaches for a ring of light above the sea. An eye opens. A drop falls, sending ripples through a wash of color.' } },
-  { frame: 1, start: 8, end: 18, zh: '花开', en: 'Bloom',
-    line: { zh: '九道玻璃环彼此穿过。光点聚成花苞，花瓣展开，水母舒展身体。',
-      en: 'Nine glass rings turn through each other. Points of light form a bud. Its petals open into the bell of a jellyfish.' } },
-  { frame: 2, start: 18, end: 28, zh: '同梦', en: 'Drift',
+  { frame: 1, firstCue: 2, start: 8, end: 18, zh: '花开', en: 'Bloom',
+    line: { zh: '低温量子实验台的金色线缆逐渐清晰。氢原子的电子云展开四瓣，光点汇成一朵花，花瓣化作水母的伞。',
+      en: 'Golden wires come into focus on a cryogenic quantum testbed. The four lobes of a hydrogen orbital echo the petals of a flower, then the bell of a jellyfish.' } },
+  { frame: 2, firstCue: 5, start: 18, end: 28, zh: '逐浪', en: 'Drift',
     line: { zh: '鱼群转向，鲸游向水面。冲浪者穿过浪花。海面一闪，月亮从地球前方经过。',
       en: 'A school of fish turns. A whale rises, a surfer glides through a wave, and sunlight scatters on the sea. The Moon crosses the face of Earth.' } },
-  { frame: 3, start: 28, end: 44, zh: '回望', en: 'Return',
-    line: { zh: '鸟群、花心、镜头和唱片围绕同一个圆心接连闪过。手指离开水面，海上的光圈再次出现。画面落在 Johnson Du 的名字上。',
-      en: 'Birds, flowers, a lens and a spinning record share a center. A hand lifts out of the water. The ring of light returns over the sea beside the name Johnson Du.' } },
+  { frame: 3, firstCue: 6, start: 28, end: 52, zh: '转弯', en: 'The Turn',
+    line: { zh: '极光掠过地球边缘，车流穿过暮色。鸟群转弯，铅笔把飞行的弧线描在纸上。纸上的小箭头标出鸟如何让开一点空间，跟着身边的鸟一起转向。指尖落到键盘上，模拟的 2,048 只鸟迎风升起，转向远山。',
+      en: 'An aurora sweeps the horizon. Traffic crosses a bridge at dusk. As a flock turns, a pencil traces its flight path. Small arrows show how birds leave room for their neighbors and turn together. Fingers press the keys. In a simulation, 2,048 birds rise and turn toward the mountains.' } },
+  { frame: 4, firstCue: 13, start: 52, end: 72, zh: '交给你', en: 'Yours',
+    line: { zh: '手离开水面，一滴水升起，又落下。眼睛一闭，18 张新照片与 9 个实拍片段随着短促的弦音加速闪过。河流三角洲的岔道接上叶脉，旋转的唱片接上陶轮，一只贴着湿玻璃的手接上水中的泳者。眼睛睁开，蓝色和金色的浪头向上卷起，在天空汇成虹膜。Johnson Du 的名字浮现。',
+      en: 'A hand lifts from the surface. A drop rises and falls. The eye closes. Eighteen new photographs and nine live-action glimpses flick past as the strings accelerate. The branches of a river delta match the veins of a leaf. A spinning record gives way to a potter’s wheel, and a hand against wet glass gives way to a swimmer. The eye opens. Blue and gold waves curl up into an iris in the sky. The name Johnson Du appears.' } },
 ] as const;
-export const duration = 44;
-export const signatureAt = 40.6;
+export const duration = shots[shots.length - 1].end;
+export const flockAt = 47.7;
+export const blinkAt = 57.4;
+export const irisAt = 65.8;
+export const signatureAt = 69;
 
 export function shotAt(time: number) {
-  return shots.find((shot) => time < shot.end) ?? shots[3];
+  return shots.find(shot => time < shot.end) ?? shots[shots.length - 1];
 }
 
-// Frame boundaries keep the two languages in sync with the 30 fps master.
+// Both title cards and source captions share the 30 fps picture timeline.
 export const cues = [
   { start: 55, end: 103, zh: '眨一下眼。', en: 'Blink.' },
-  { start: 108, end: 176, zh: '你错过了什么？', en: 'What did you miss?' },
-  { start: 195, end: 275, zh: '一滴水', en: 'A drop of water' },
-  { start: 325, end: 412, zh: '开出了花。', en: 'came into bloom.' },
-  { start: 538, end: 595, zh: '一群鱼', en: 'A school of fish' },
-  { start: 600, end: 653, zh: '做了同一个梦。', en: 'shared a single dream.' },
-  { start: 1087, end: 1145, zh: '有些瞬间，', en: 'There are moments' },
-  { start: 1149, end: 1218, zh: '我想再看一遍。', en: 'I want to see again.' },
+  { start: 108, end: 181, zh: '我想把这一瞬放慢。', en: 'I want to slow that moment down.' },
+  { start: 190, end: 237, zh: '看光在流动。', en: 'Watch the light flow.' },
+  { start: 288, end: 360, zh: '点越密，越可能找到电子。', en: 'Look for the electron where the dots cluster.' },
+  { start: 369, end: 447, zh: '我看见了花瓣。', en: 'I see petals.' },
+  { start: 544, end: 615, zh: '我爱看鱼群转弯。', en: 'I love watching a school of fish turn.' },
+  { start: 942, end: 1015, zh: '天黑了。桥灯亮起来。', en: 'Dusk falls. The bridge lights up.' },
+  { start: 1028, end: 1116, zh: '鸟群转弯，像水里的鱼。', en: 'Above me, birds turn just like fish.' },
+  { start: 1125, end: 1209, zh: '我画下几只鸟的航线。', en: 'I sketch a few flight paths.' },
+  { start: 1214, end: 1284, zh: '靠得太近，就让一让。', en: 'Leave a little room.' },
+  { start: 1289, end: 1363, zh: '跟着身边的鸟转向。', en: 'Turn with the birds nearby.' },
+  { start: 1370, end: 1430, zh: '我把它写成代码。', en: 'I put that into code.' },
+  { start: 1463, end: 1547, zh: '整片天空，转了个弯。', en: 'The whole sky turns.' },
+  { start: 1563, end: 1622, zh: '我轻轻碰了一下水。', en: 'I touch the water.' },
+  { start: 1625, end: 1717, zh: '下一圈涟漪，等你来画。', en: 'The next ripple is yours.' },
 ] as const;
 
-export function cueAt(seconds: number) {
+export const credits = [
+  { start: 240, end: 285, zh: '低温量子实验台 · NIST', en: 'Cryogenic quantum testbed · NIST' },
+  { start: 285, end: 360, zh: '氢原子 3dxy · 概率模拟', en: 'Hydrogen 3dxy · Simulation' },
+  { start: 722, end: 840, zh: 'NASA/NOAA', en: 'NASA/NOAA' },
+  { start: 840, end: 936, zh: '国际空间站 · NASA', en: 'ISS · NASA' },
+  { start: 1431, end: 1560, zh: '2,048 只鸟 · 群集模拟', en: '2,048 birds · Flocking simulation' },
+] as const;
+
+function lineAt<T extends { start: number; end: number }>(lines: readonly T[], seconds: number) {
   const frame = Math.floor(seconds * 30 + 0.0001);
-  return cues.find(({ start, end }) => frame >= start && frame < end);
+  return lines.find(({ start, end }) => frame >= start && frame < end);
 }
+
+// A sentence can lead a cut. Keep complete sentences together in the transcript.
+export function cuesFor(shot: typeof shots[number]) {
+  return cues.slice(shot.firstCue, shots[shot.frame + 1]?.firstCue);
+}
+
+export const cueAt = (seconds: number) => lineAt(cues, seconds);
+export const creditAt = (seconds: number) => lineAt(credits, seconds);
 
 export function initialLocale(): Locale {
   const selected = new URLSearchParams(location.search).get('lang');

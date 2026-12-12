@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Water } from './Water';
 import type { Locale } from '../types/site';
-import { introFile, cueAt, duration, hasBuffer, shots, shotAt, signatureAt, viewingConditions } from './content';
+import { creditAt, cueAt, duration, filmAssets, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
 
 interface Props {
   locale: Locale;
@@ -12,10 +13,13 @@ interface Props {
 
 function mediaSource() {
   const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-  return './media/blink/' + introFile(viewingConditions(), innerWidth, resources);
+  return filmAssets + introFile(viewingConditions(), innerWidth, resources);
 }
 
-const clock = (seconds: number) => '00:' + String(Math.floor(seconds)).padStart(2, '0');
+const lowerCueFrames = new Set([288, 1125, 1214, 1289, 1463, 1625]);
+
+const clock = (seconds: number) =>
+  [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
 
 export function Opening({ locale, reduced, screening, watch }: Props) {
   const reel = useRef<HTMLVideoElement>(null);
@@ -26,7 +30,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const resumeAt = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const [cue, setCue] = useState<ReturnType<typeof cueAt>>();
-  const [credit, setCredit] = useState(false);
+  const [credit, setCredit] = useState<ReturnType<typeof creditAt>>();
   const [ending, setEnding] = useState(false);
   const [finished, setFinished] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -38,7 +42,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const quiet = reduced || !!viewingConditions().conserve;
   const still = finished || unavailable || blocked || (quiet && intent.current === 'auto');
   const card = still || ending;
-  const poster = still || active === 3 ? 'return' : 'sky';
+  const poster = still || active === shots.length - 1 ? 'return' : 'sky';
 
   function selectSource(video: HTMLVideoElement, time: number) {
     resumeAt.current = time;
@@ -58,7 +62,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     if (timer.current && timer.current.textContent !== clock(time)) timer.current.textContent = clock(time);
     setActive(movement.frame);
     setCue(cueAt(time));
-    setCredit(time >= 24 && time < 28);
+    setCredit(creditAt(time));
     setEnding(time >= signatureAt);
   }
 
@@ -121,10 +125,12 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
         });
       }
     }
+    // Anchor links leave a strip of the opening under the fixed masthead.
+    const visibleFraction = .25;
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .05;
+      visible = entry.isIntersecting && entry.intersectionRatio >= visibleFraction;
       run();
-    }, { threshold: [0, .05] });
+    }, { threshold: [0, visibleFraction] });
     observer.observe(stage.current!);
     document.addEventListener('visibilitychange', run);
     portrait.addEventListener('change', run);
@@ -153,7 +159,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     }
     resumeAt.current = null;
     setPlaying(false);
-    setActive(3);
+    setActive(shots.length - 1);
     if (timer.current) timer.current.textContent = clock(duration);
     strip.current?.style.setProperty('--played', '1');
     setFinished(true);
@@ -199,11 +205,11 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   return (
     <section ref={stage} className="opening" id="quantum-stage" aria-labelledby="name" data-card={card} data-still={still}>
       <picture className="backplate" aria-hidden="true">
-        <source media="(aspect-ratio < 1/1)" srcSet={'./media/blink/' + poster + '-tall.webp'} />
-        <img src={'./media/blink/' + poster + '.webp'} width="1920" height="1080" fetchPriority="high" alt="" />
+        <source media="(aspect-ratio < 1/1)" srcSet={filmAssets + poster + '-tall.webp'} />
+        <img src={filmAssets + poster + '.webp'} width="1920" height="1080" fetchPriority="high" alt="" />
       </picture>
       <video ref={reel} muted={muted} playsInline disablePictureInPicture
-        data-loaded={ready && !still} aria-hidden="true" preload="none"
+        data-loaded={ready && !still} data-flight={credit?.start === flockAt * 30} aria-hidden="true" preload="none"
         onLoadedMetadata={event => {
           const t = resumeAt.current;
           resumeAt.current = null;
@@ -217,8 +223,8 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
         onEnded={finish}
         onError={() => { resumeAt.current = null; setUnavailable(true); setPlaying(false); setEnding(false); setActive(0); }} />
       <div className="exposure" />
-      {ready && !card && cue && <div className="film-line" key={cue.start} aria-hidden="true">{cue[locale]}</div>}
-      {ready && !card && credit && <small className="space-credit">NASA/NOAA</small>}
+      {ready && !card && cue && <div className="film-line" data-lower={lowerCueFrames.has(cue.start)} key={cue.start} aria-hidden="true">{cue[locale]}</div>}
+      {ready && !card && credit && <small className="space-credit" data-science={credit.start < 360 || credit.start === flockAt * 30}>{credit[locale]}</small>}
       <div className="hero-content">
         <h1 id="name" lang="en">Johnson <em>Du</em></h1>
         {card && <>
@@ -232,6 +238,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
           </div>
         </>}
       </div>
+      {card && !screening && <Water reduced={reduced} zh={zh} />}
       <div className="stage-tools">
         <div className="playback">
           <button className="play-control" type="button" onClick={togglePlay} aria-label={playLabel} title={playLabel}>
