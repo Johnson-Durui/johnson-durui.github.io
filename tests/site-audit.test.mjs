@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +29,13 @@ function collectFiles(dir, exts) {
     }
   }
   return results.sort();
+}
+
+function archiveFiles(extensions) {
+  return collectFiles(SRC_DIR, extensions).filter((file) => {
+    const source = path.relative(SRC_DIR, file);
+    return source !== 'App.tsx' && source !== 'main.tsx' && !source.startsWith('portfolio' + path.sep);
+  });
 }
 
 /**
@@ -153,12 +161,12 @@ function rel(filePath) {
   return path.relative(PROJECT_ROOT, filePath).replace(/\\/g, '/');
 }
 
-test('1. All ./media/... asset paths in src/**/*.{ts,tsx,css} exist in public/media/ with non-zero bytes', () => {
+test('Shared 1. All ./media/... asset paths in src/**/*.{ts,tsx,css} exist in public/media/ with non-zero bytes', () => {
   const srcFiles = collectFiles(SRC_DIR, ['.ts', '.tsx', '.css']);
   assert.ok(srcFiles.length > 0, 'Expected source files inside src/');
 
-  const mediaRefRegex = /(?:\.\/media\/)([a-zA-Z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg|avif|mp4|webm))/g;
-  const rootSlashMediaRegex = /(['"(])\/media\/([a-zA-Z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg|avif|mp4|webm))/g;
+  const mediaRefRegex = /(?:\.\/media\/)([a-zA-Z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg|avif|mp4|webm|vtt))/g;
+  const rootSlashMediaRegex = /(['"(])\/media\/([a-zA-Z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg|avif|mp4|webm|vtt))/g;
 
   const referencedAssets = new Set();
   const missingAssets = [];
@@ -220,7 +228,7 @@ test('1. All ./media/... asset paths in src/**/*.{ts,tsx,css} exist in public/me
   }
 });
 
-test('2. Zero transition: all or Tailwind transition-all anywhere in src/**/*.{ts,tsx,css}', () => {
+test('Shared 2. Zero transition: all or Tailwind transition-all anywhere in src/**/*.{ts,tsx,css}', () => {
   const srcFiles = collectFiles(SRC_DIR, ['.ts', '.tsx', '.css']);
   const violations = [];
   const forbiddenPatterns = [
@@ -249,7 +257,7 @@ test('2. Zero transition: all or Tailwind transition-all anywhere in src/**/*.{t
   );
 });
 
-test('3. Zero em-dashes (—) in rendered JSX/TS strings in src/sections/ and src/data/ (ignoring comments)', () => {
+test('Archive 3. Zero em-dashes (—) in rendered JSX/TS strings in src/sections/ and src/data/ (ignoring comments)', () => {
   const targetFiles = [
     ...collectFiles(path.join(SRC_DIR, 'sections'), ['.ts', '.tsx']),
     ...collectFiles(path.join(SRC_DIR, 'data'), ['.ts', '.tsx']),
@@ -278,7 +286,7 @@ test('3. Zero em-dashes (—) in rendered JSX/TS strings in src/sections/ and sr
   );
 });
 
-test('4. Factual & URL guardrails (#14): no broken /- URLs anywhere, forks not claimed as authored, Quantum in-rd & pure-software, 10 personal catalog items', () => {
+test('Archive 4. Factual & URL guardrails (#14): no broken /- URLs anywhere, forks not claimed as authored, Quantum in-rd & pure-software, 10 personal catalog items', () => {
   const allSrcFiles = collectFiles(SRC_DIR, ['.ts', '.tsx']);
   const combinedClean = allSrcFiles
     .map((f) => ({
@@ -368,7 +376,7 @@ test('4. Factual & URL guardrails (#14): no broken /- URLs anywhere, forks not c
   );
 });
 
-test('5. gemini-frontend-design & M07/M12 contracts: <=2 font families, .cryo-glass + reduced-motion in tokens.css, all 7 section IDs', () => {
+test('Archive 5. gemini-frontend-design & M07/M12 contracts: <=2 font families, .cryo-glass + reduced-motion in tokens.css, all 7 section IDs', () => {
   // 5a. index.html loads <= 2 Google Font families and zero 3rd monospace font
   const indexHtmlPath = path.join(PROJECT_ROOT, 'index.html');
   assert.ok(fs.existsSync(indexHtmlPath), 'Expected index.html at project root');
@@ -467,7 +475,7 @@ test('5. gemini-frontend-design & M07/M12 contracts: <=2 font families, .cryo-gl
   );
 });
 
-test('6. GitHub Profile Kit (README.md + well-formed quantum-profile-banner.svg) and .github/workflows/deploy-pages.yml exist', () => {
+test('Shared 6. GitHub Profile Kit (README.md + well-formed quantum-profile-banner.svg) and .github/workflows/deploy-pages.yml exist', () => {
   const readmePath = path.join(PROJECT_ROOT, 'github-profile-kit', 'README.md');
   const bannerSvgPath = path.join(
     PROJECT_ROOT,
@@ -507,7 +515,7 @@ test('6. GitHub Profile Kit (README.md + well-formed quantum-profile-banner.svg)
   );
 });
 
-test('7. Built dist/index.html (when present) uses relative ./assets/ paths for GitHub Pages subpath compatibility', (t) => {
+test('Shared 7. Built dist/index.html (when present) uses relative ./assets/ paths for GitHub Pages subpath compatibility', (t) => {
   const distIndexPath = path.join(PROJECT_ROOT, 'dist', 'index.html');
   if (!fs.existsSync(distIndexPath)) {
     t.skip('dist/index.html not built yet');
@@ -527,9 +535,9 @@ test('7. Built dist/index.html (when present) uses relative ./assets/ paths for 
   );
 });
 
-test('8. App.tsx mounts FlowPreviewProvider + all 7 sections + TopNav + OpticalXRayStage + FlowStudioDrawer in canonical order, wires shared thetaRad/phiRad state, and guards fixed mobile nav positioning', () => {
-  const appPath = path.join(SRC_DIR, 'App.tsx');
-  assert.ok(fs.existsSync(appPath), 'Missing src/App.tsx');
+test('Archive 8. Archive.tsx mounts FlowPreviewProvider + all 7 sections + TopNav + OpticalXRayStage + FlowStudioDrawer in canonical order, wires shared thetaRad/phiRad state, and guards fixed mobile nav positioning', () => {
+  const appPath = path.join(SRC_DIR, 'Archive.tsx');
+  assert.ok(fs.existsSync(appPath), 'Missing src/Archive.tsx');
   const appCode = stripCommentsPreserveLines(fs.readFileSync(appPath, 'utf8'), false);
 
   // 8a. Required mounted components in upgraded narrative sequence
@@ -550,10 +558,10 @@ test('8. App.tsx mounts FlowPreviewProvider + all 7 sections + TopNav + OpticalX
   let prevIndex = -1;
   for (const tag of orderedMounts) {
     const idx = appCode.indexOf(tag);
-    assert.ok(idx !== -1, `Expected App.tsx to mount ${tag}`);
+    assert.ok(idx !== -1, `Expected Archive.tsx to mount ${tag}`);
     assert.ok(
       idx > prevIndex,
-      `Expected ${tag} to appear in canonical architectural sequence in App.tsx`,
+      `Expected ${tag} to appear in canonical architectural sequence in Archive.tsx`,
     );
     prevIndex = idx;
   }
@@ -564,12 +572,12 @@ test('8. App.tsx mounts FlowPreviewProvider + all 7 sections + TopNav + OpticalX
   assert.match(
     appCode,
     /<HeroStageSection[\s\S]*?thetaRad=\{thetaRad\}[\s\S]*?phiRad=\{phiRad\}/,
-    'HeroStageSection must receive shared thetaRad and phiRad props from App.tsx',
+    'HeroStageSection must receive shared thetaRad and phiRad props from Archive.tsx',
   );
   assert.match(
     appCode,
     /<QuantumLabSection[\s\S]*?thetaRad=\{thetaRad\}[\s\S]*?phiRad=\{phiRad\}/,
-    'QuantumLabSection must receive shared thetaRad and phiRad props from App.tsx',
+    'QuantumLabSection must receive shared thetaRad and phiRad props from Archive.tsx',
   );
 
   // 8c. Tailwind v4 cascade regression guard: unlayered .cryo-glass { position: relative }
@@ -602,7 +610,7 @@ test('8. App.tsx mounts FlowPreviewProvider + all 7 sections + TopNav + OpticalX
   );
 });
 
-test('9. STRICT CONTENT & CONFIDENTIALITY HYGIENE TEST: zero blocked terms or local machine paths across src/, public/ (incl. stills/ & flow/), dist/, README.md, FLOW_MEDIA_GUIDE.md, index.html, and github-profile-kit/', () => {
+test('Shared 9. STRICT CONTENT & CONFIDENTIALITY HYGIENE TEST: zero blocked terms or local machine paths across src/, public/ (incl. stills/ & flow/), dist/, README.md, FLOW_MEDIA_GUIDE.md, index.html, and github-profile-kit/', () => {
   const localBlocklistPath = path.join(PROJECT_ROOT, '.confidentiality-blocklist.local.json');
   let localPattern = null;
   if (fs.existsSync(localBlocklistPath)) {
@@ -779,7 +787,7 @@ test('9. STRICT CONTENT & CONFIDENTIALITY HYGIENE TEST: zero blocked terms or lo
   );
 });
 
-test('10. Flow Media Cinema Pipeline & Zero-404 Integrity: Vite plugin, 8 locked FlowSlotIds, zero unverified ./media/flow/ literals in src/, 4 valid JPEG stills, and Flow guides', () => {
+test('Archive 10. Flow Media Cinema Pipeline & Zero-404 Integrity: Vite plugin, 8 locked FlowSlotIds, zero unverified ./media/flow/ literals in src/, 4 valid JPEG stills, and Flow guides', () => {
   // 10a. vite.config.ts defines and mounts flowMediaInventoryPlugin + virtual:flow-media-inventory
   const viteConfigPath = path.join(PROJECT_ROOT, 'vite.config.ts');
   assert.ok(fs.existsSync(viteConfigPath), 'Missing vite.config.ts');
@@ -895,7 +903,7 @@ test('10. Flow Media Cinema Pipeline & Zero-404 Integrity: Vite plugin, 8 locked
   );
 });
 
-test('11. High-Star Flagship Spotlight & Single-Source-of-Truth Integrity: siteData exports, Hero & Flagship wiring, and GitHub Profile Kit star sync', () => {
+test('Archive 11. High-Star Flagship Spotlight & Single-Source-of-Truth Integrity: siteData exports, Hero & Flagship wiring, and GitHub Profile Kit star sync', () => {
   // 11a. src/data/siteData.ts exports GITHUB_PROFILE_STATS, HERO_FLAGSHIP_RIBBON, and FLAGSHIP_SPOTLIGHTS
   const siteDataPath = path.join(SRC_DIR, 'data', 'siteData.ts');
   assert.ok(fs.existsSync(siteDataPath), 'Missing src/data/siteData.ts');
@@ -982,7 +990,7 @@ test('11. High-Star Flagship Spotlight & Single-Source-of-Truth Integrity: siteD
   }
 });
 
-test('12. Photonic Daylight Theme, Contrast & Non-Dark Surface Integrity: light tokens.css, light theme-color meta, zero legacy dark hex/rgba surfaces, and NormalBlending 3D optics', () => {
+test('Archive 12. Photonic Daylight Theme, Contrast & Non-Dark Surface Integrity: light tokens.css, zero legacy dark hex/rgba surfaces, and NormalBlending 3D optics', () => {
   /**
    * Strip HTML/XML comments while preserving exact line numbers.
    * @param {string} markup
@@ -1049,24 +1057,7 @@ test('12. Photonic Daylight Theme, Contrast & Non-Dark Surface Integrity: light 
     `Expected --text-primary in tokens.css to resolve to #0b1324, got "${textPrimary}"`,
   );
 
-  // 12b. index.html sets <meta name="theme-color" content="#F4F7FC"> (case-insensitive)
-  const indexHtmlPath = path.join(PROJECT_ROOT, 'index.html');
-  assert.ok(fs.existsSync(indexHtmlPath), 'Missing index.html');
-  const indexHtmlClean = stripMarkupCommentsPreserveLines(fs.readFileSync(indexHtmlPath, 'utf8'));
-
-  const themeMetaTagMatch = indexHtmlClean.match(
-    /<meta\b[^>]*\bname\s*=\s*["']theme-color["'][^>]*>/i,
-  );
-  assert.ok(themeMetaTagMatch, 'Expected <meta name="theme-color" ...> in index.html');
-  const themeColorContentMatch = themeMetaTagMatch[0].match(/\bcontent\s*=\s*["']([^"']+)["']/i);
-  assert.ok(themeColorContentMatch, 'Expected content="..." on <meta name="theme-color">');
-  assert.equal(
-    themeColorContentMatch[1].trim().toLowerCase(),
-    '#f4f7fc',
-    `Expected index.html theme-color meta content to be #F4F7FC, got "${themeColorContentMatch[1]}"`,
-  );
-
-  // 12c. Zero leftover legacy dark theme hexes or dark surface rgba fills across src/, index.html, and banner SVG
+  // The homepage owns theme metadata. Check archive source and its profile banner only.
   const bannerSvgPath = path.join(
     PROJECT_ROOT,
     'github-profile-kit',
@@ -1075,17 +1066,13 @@ test('12. Photonic Daylight Theme, Contrast & Non-Dark Surface Integrity: light 
   assert.ok(fs.existsSync(bannerSvgPath), 'Missing github-profile-kit/quantum-profile-banner.svg');
 
   const scanTargets = [
-    ...collectFiles(SRC_DIR, ['.ts', '.tsx', '.css']).map((filePath) => ({
+    ...archiveFiles(['.ts', '.tsx', '.css']).map((filePath) => ({
       filePath,
       clean: stripCommentsPreserveLines(
         fs.readFileSync(filePath, 'utf8'),
         filePath.endsWith('.css'),
       ),
     })),
-    {
-      filePath: indexHtmlPath,
-      clean: indexHtmlClean,
-    },
     {
       filePath: bannerSvgPath,
       clean: stripMarkupCommentsPreserveLines(fs.readFileSync(bannerSvgPath, 'utf8')),
@@ -1176,3 +1163,255 @@ test('12. Photonic Daylight Theme, Contrast & Non-Dark Surface Integrity: light 
   );
 });
 
+const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
+
+function publicAsset(relativePath) {
+  const file = path.join(PUBLIC_DIR, relativePath);
+  assert.ok(fs.existsSync(file), 'Missing public/' + relativePath);
+  return fs.readFileSync(file);
+}
+
+function portfolioModule(name, replacements = []) {
+  const file = path.join(SRC_DIR, 'portfolio', name + '.ts');
+  let source = stripTypeScriptTypes(fs.readFileSync(file, 'utf8'));
+  for (const [specifier, moduleUrl] of replacements) {
+    source = source.replace(specifier, JSON.stringify(moduleUrl));
+  }
+  return 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+}
+
+const contentModule = portfolioModule('content');
+const loadContent = () => import(contentModule);
+
+test('Homepage routes both historical entry points to the archive', () => {
+  const main = fs.readFileSync(path.join(SRC_DIR, 'main.tsx'), 'utf8');
+  assert.match(main, /query\.get\(['"]archive['"]\)\s*===\s*['"]20261207['"]/);
+  assert.match(main, /query\.get\(['"]flow-preview['"]\)\s*===\s*['"]1['"]/);
+  assert.match(main, /import\(['"]\.\/Archive['"]\)/);
+  assert.match(main, /<Archive\s*\/>/);
+});
+
+test('Homepage lists nine public repositories and the verified featured experiences', async () => {
+  const { projects, repoUrl, featured } = await import(
+    portfolioModule('projects', [["'./content'", contentModule], ['"./content"', contentModule]])
+  );
+  const slugs = [
+    'ApexCluster', 'Cognitive-Lagrange-Point', 'Companion-Space', 'Meta-Dev-Agent',
+    'QuantumVista-QShield', 'heartfinding-2', 'law-exam-atlas', 'tuiyanju', 'viralforge-ai',
+  ];
+  assert.deepEqual(projects.map(repoUrl).sort(), slugs.map((slug) => 'https://github.com/Johnson-Durui/' + slug));
+  const origin = 'https://johnson-durui.github.io';
+  const entries = new Map([
+    ['Companion-Space', ['/Companion-Space/demo/', '/Companion-Space/film/?play=1']],
+    ['ApexCluster', ['/ApexCluster/', '/ApexCluster/demo-project/']],
+    ['law-exam-atlas', ['/law-exam-atlas/', '/law-exam-atlas/study/']],
+  ]);
+  assert.equal(featured.length, entries.size);
+  assert.equal(new Set(featured.map(({ slug }) => slug)).size, entries.size);
+  for (const feature of featured) {
+    const expected = entries.get(feature.slug);
+    assert.ok(expected, 'Unknown featured project ' + feature.slug);
+    assert.deepEqual([feature.demo, feature.extra], expected.map((route) => origin + route));
+  }
+});
+
+test('Homepage self-hosts its fonts with matching SIL Open Font Licenses', () => {
+  const css = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'site.css'), 'utf8');
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  assert.doesNotMatch(css + html, /fonts\.(googleapis|gstatic)\.com/);
+  for (const font of ['Manrope', 'InstrumentSerif']) {
+    const file = publicAsset('fonts/' + font + '.woff2');
+    assert.equal(file.toString('ascii', 0, 4), 'wOF2', font + ' must be valid WOFF2 media');
+    assert.equal(file.readUInt32BE(8), file.length, font + ' has an inconsistent WOFF2 length');
+    assert.ok(css.includes('/fonts/' + font + '.woff2'), font + ' must be used in site CSS');
+    const license = publicAsset('fonts/' + font + '-OFL.txt').toString('utf8');
+    assert.match(license, /SIL OPEN FONT LICENSE\s+Version 1\.1/i);
+    assert.match(license, /Copyright[^\r\n]+/i);
+  }
+});
+
+test('Homepage has a contiguous four-shot timeline with bilingual copy and chapter stills', async () => {
+  const { duration, shots, shotAt } = await loadContent();
+  assert.equal(shots.length, 4);
+  let cursor = 0;
+  for (const [index, shot] of shots.entries()) {
+    assert.equal(shot.frame, index);
+    assert.equal(shot.start, cursor, 'No timeline gaps or overlaps');
+    assert.ok(shot.end > shot.start);
+    assert.equal(shotAt(shot.start), shot);
+    assert.equal(shotAt(shot.end - 0.01), shot);
+    for (const locale of ['zh', 'en']) {
+      assert.ok(shot[locale].trim() && shot.line[locale].trim());
+    }
+    const still = publicAsset('media/light/shot-' + index + '.webp');
+    assert.equal(still.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(still.toString('ascii', 8, 12), 'WEBP');
+    cursor = shot.end;
+  }
+  assert.equal(cursor, duration);
+  assert.equal(shotAt(duration), shots.at(-1));
+});
+
+test('Homepage social card points at a published JPEG', () => {
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  assert.match(html, /<meta name="theme-color" content="#080b12"/);
+  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  assert.equal(image, 'https://johnson-durui.github.io/social.jpg');
+  assert.equal(publicAsset('social.jpg').subarray(0, 3).toString('hex'), 'ffd8ff');
+});
+
+// ISO Base Media File Format stores box lengths in big-endian byte order.
+function mp4Boxes(bytes, start = 0, end = bytes.length) {
+  const boxes = [];
+  for (let offset = start; offset < end;) {
+    assert.ok(end - offset >= 8, 'Truncated MP4 box header');
+    let size = bytes.readUInt32BE(offset);
+    const type = bytes.toString('ascii', offset + 4, offset + 8);
+    let headerSize = 8;
+    if (size === 1) {
+      assert.ok(end - offset >= 16, 'Truncated extended MP4 box header');
+      size = Number(bytes.readBigUInt64BE(offset + 8));
+      headerSize = 16;
+    }
+    if (size === 0) size = end - offset;
+    assert.ok(size >= headerSize && size <= end - offset, 'Invalid MP4 box length for ' + type);
+    boxes.push({ type, offset, body: offset + headerSize, end: offset + size });
+    offset += size;
+  }
+  return boxes;
+}
+
+function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
+  const bytes = publicAsset(relativePath);
+  const match = (boxes, type) => {
+    const box = boxes.find((candidate) => candidate.type === type);
+    assert.ok(box, relativePath + ' lacks ' + type);
+    return box;
+  };
+  const children = (box) => mp4Boxes(bytes, box.body, box.end);
+  const child = (box, type) => match(children(box), type);
+  const topLevel = mp4Boxes(bytes);
+  assert.equal(topLevel[0]?.type, 'ftyp');
+  const movie = match(topLevel, 'moov');
+  assert.ok(movie.offset < match(topLevel, 'mdat').offset, 'MP4 metadata must precede media (fast start)');
+  const tracks = children(movie)
+    .filter((box) => box.type === 'trak')
+    .map((box) => child(box, 'mdia'));
+  const handler = (track) => bytes.toString('ascii', child(track, 'hdlr').body + 8, child(track, 'hdlr').body + 12);
+  const videoTrack = tracks.find((track) => handler(track) === 'vide');
+  const audioTrack = tracks.find((track) => handler(track) === 'soun');
+  assert.ok(videoTrack, 'Expected a video track');
+  assert.equal(Boolean(audioTrack), audio, 'Unexpected audio track layout');
+  const sampleTable = (track) => child(child(track, 'minf'), 'stbl');
+  const videoTable = sampleTable(videoTrack);
+  const videoEntry = child(videoTable, 'stsd').body + 8;
+  assert.equal(bytes.toString('ascii', videoEntry + 4, videoEntry + 8), 'avc1');
+  assert.deepEqual(
+    [bytes.readUInt16BE(videoEntry + 32), bytes.readUInt16BE(videoEntry + 34)],
+    [width, height],
+    'Unexpected encoded dimensions',
+  );
+  if (audioTrack) {
+    const audioEntry = child(sampleTable(audioTrack), 'stsd').body + 8;
+    assert.equal(bytes.toString('ascii', audioEntry + 4, audioEntry + 8), 'mp4a');
+  }
+  const mediaHeader = child(videoTrack, 'mdhd').body;
+  const version = bytes.readUInt8(mediaHeader);
+  assert.ok(version === 0 || version === 1, 'Unsupported MP4 media header version');
+  const timescale = bytes.readUInt32BE(mediaHeader + (version === 1 ? 20 : 12));
+  const ticks = version === 1
+    ? Number(bytes.readBigUInt64BE(mediaHeader + 24))
+    : bytes.readUInt32BE(mediaHeader + 16);
+  const seconds = ticks / timescale;
+  assert.ok(Math.abs(seconds - duration) < 0.05, 'Unexpected video duration ' + seconds);
+  const samples = bytes.readUInt32BE(child(videoTable, 'stsz').body + 8);
+  assert.equal(samples, Math.round(duration * fps), 'Unexpected video sample count');
+}
+
+for (const [file, width, height] of [
+  ['overture.mp4', 1920, 1080],
+  ['overture-small.mp4', 1280, 720],
+  ['overture-tall.mp4', 720, 1280],
+  ['following-light.mp4', 1920, 1080],
+  ['following-light-720.mp4', 1280, 720],
+  ['following-light-vertical.mp4', 720, 1280],
+]) {
+  test('Opening media / ' + file + ' is sized and encoded for web playback', async () => {
+    const { duration } = await loadContent();
+    assertWebMp4('media/light/' + file, { width, height, duration, fps: 30, audio: true });
+  });
+}
+
+for (const clip of ['companion', 'apex', 'law']) {
+  test('Project clip / ' + clip + ' is sized and encoded for web playback', () => {
+    assertWebMp4('media/work/' + clip + '.mp4', {
+      width: 1280, height: 720, duration: 6.5, fps: 24, audio: false,
+    });
+  });
+}
+
+
+const quantum = () => import(portfolioModule('../engine/quantumMath'));
+const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-10, value + ' != ' + expected);
+
+test('Lab reports relative intensities for two coherent beams, including destructive interference', async () => {
+  const { relativeIntensity } = await quantum();
+  for (const [angle, value] of [[0, 1], [60, .75], [90, .5], [180, 0], [270, .5], [360, 1]]) {
+    near(relativeIntensity(Math.PI * angle / 180), value);
+  }
+});
+
+test('Lab qubit probabilities and Bloch length are normalized for arbitrary gate sequences', async () => {
+  const { applyQuantumGate, computeQuantumReadout } = await quantum();
+  let theta = .53;
+  let phi = 4.1;
+  for (let i = 0; i < 72; i++) {
+    for (const op of ['T', 'H', 'T', 'X', 'Z', 'H']) {
+      const next = applyQuantumGate(op, theta, phi);
+      theta = next.thetaRad;
+      phi = next.phiRad;
+      const result = computeQuantumReadout(theta, phi);
+      near(result.probZero + result.probOne, 1);
+      near(Math.hypot(result.blochX, result.blochY, result.blochZ), 1);
+      assert.ok(theta >= 0 && theta <= Math.PI);
+      assert.ok(phi >= 0 && phi < 2 * Math.PI);
+    }
+  }
+});
+
+test('Lab phase gates have the correct angle and a second Hadamard reads the relative phase', async () => {
+  const { applyQuantumGate, computeQuantumReadout } = await quantum();
+  const operate = (...sequence) => {
+    const state = sequence.reduce((a, op) => applyQuantumGate(op, a.thetaRad, a.phiRad), { thetaRad: 0, phiRad: 0 });
+    return computeQuantumReadout(state.thetaRad, state.phiRad);
+  };
+  near(operate('H', 'H').probZero, 1);
+  near(operate('X').probOne, 1);
+  near(operate('X', 'reset').probZero, 1);
+  near(operate('H', 'Z', 'H').probOne, 1);
+  near(operate('H', 'T', 'H').probOne, Math.sin(Math.PI / 8) ** 2);
+  near(operate('H', 'S', 'H').probOne, .5);
+  near(operate('Z', 'T').probZero, 1);
+});
+
+test('English film subtitles are in order and fit the cut', async () => {
+  const source = publicAsset('media/light/en.vtt').toString('utf8');
+  assert.ok(source.startsWith('WEBVTT'));
+  const spans = [...source.matchAll(/00:00:(\d{2}\.\d{3}) --> 00:00:(\d{2}\.\d{3})/g)];
+  const { duration } = await loadContent();
+  assert.equal(spans.length, 8);
+  let previous = 0;
+  for (const [, start, end] of spans) {
+    assert.ok(+start >= previous && +end > +start && +end <= duration);
+    previous = +end;
+  }
+});
+
+test('Buffer check only counts the current buffered range, including the end of a shot', async () => {
+  const { hasBuffer } = await loadContent();
+  const buffered = { length: 2, start: i => [0, 16][i], end: i => [5, 36][i] };
+  assert.ok(hasBuffer({ currentTime: 3, duration: 36, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 4, duration: 36, buffered }));
+  assert.ok(!hasBuffer({ currentTime: 14, duration: 36, buffered }));
+  assert.ok(hasBuffer({ currentTime: 35.4, duration: 36, buffered }));
+});

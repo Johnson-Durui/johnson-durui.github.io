@@ -1,70 +1,66 @@
-import { useCallback, useState } from 'react';
-import { AtelierPaperGrain, FlowStudioDrawer, OpticalXRayStage, TopNav } from './components';
-import { FlowPreviewProvider } from './context/FlowPreviewContext';
-import {
-  AgentSystemsSection,
-  FlagshipSpotlightSection,
-  HeroStageSection,
-  ProjectsPreviewSection,
-  QuantumLabSection,
-  RoboticsChamberSection,
-  SiteFooter,
-} from './sections';
-import type { Locale, StageMode } from './types/site';
-
-/** Superposition default (theta = 90 deg, phi = 45 deg) so the Bloch vector reads as live on first paint. */
-const DEFAULT_THETA_RAD = Math.PI / 2;
-const DEFAULT_PHI_RAD = Math.PI / 4;
+import { useEffect, useState } from 'react';
+import { Masthead } from './portfolio/Masthead';
+import { Opening } from './portfolio/Opening';
+import { initialLocale } from './portfolio/content';
+import { Portfolio } from './portfolio/Portfolio';
+import { useReducedMotion } from './engine/useReducedMotion';
+import Screening from './portfolio/Screening';
 
 export function App() {
-  const [locale, setLocale] = useState<Locale>('zh');
-  const [stageMode, setStageMode] = useState<StageMode>('bloch');
-  const [thetaRad, setThetaRad] = useState<number>(DEFAULT_THETA_RAD);
-  const [phiRad, setPhiRad] = useState<number>(DEFAULT_PHI_RAD);
+  const [locale, setLocale] = useState(initialLocale);
+  const reduced = useReducedMotion();
+  const [screening, setScreening] = useState<'watch' | 'link' | null>(() =>
+    new URLSearchParams(location.search).get('film') === '1' ? 'link' : null);
 
-  // Single shared quantum state: Hero gates and Quantum Lab sliders both drive the 3D Bloch stage.
-  const handleQuantumAnglesChange = useCallback((nextTheta: number, nextPhi: number) => {
-    setThetaRad(nextTheta);
-    setPhiRad(nextPhi);
-  }, []);
+  function closeScreening() {
+    if (screening === 'link') {
+      const url = new URL(location.href);
+      url.searchParams.delete('film');
+      history.replaceState(history.state, '', url);
+    }
+    setScreening(null);
+  }
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
+    document.title = locale === 'zh'
+      ? 'Johnson Du · 开源开发者 | AI 教育、多智能体与量子仿真'
+      : 'Johnson Du · Open Source Developer | Learning, agents and quantum simulation';
+  }, [locale]);
+
+  function switchLanguage() {
+    const sections = document.querySelectorAll('.opening,.works,.project,.laboratory,.directory,.index-list li,.about');
+    const current = [...sections].reverse().find(el => {
+      const rect = el.getBoundingClientRect();
+      const line = Math.min(170, innerHeight * .25);
+      return rect.top <= line && rect.bottom > line;
+    });
+    const offset = current?.getBoundingClientRect().top;
+    const next = locale === 'zh' ? 'en' : 'zh';
+    setLocale(next);
+    if (current && offset !== undefined) {
+      requestAnimationFrame(() => {
+        window.scrollBy({ top: current.getBoundingClientRect().top - offset, behavior: 'instant' });
+      });
+    }
+    try { localStorage.setItem('jd.language', next); } catch { /* Private browsing */ }
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', next);
+      history.replaceState({}, '', url);
+    }
+  }
 
   return (
-    <FlowPreviewProvider>
-      <div
-        className="min-h-dvh w-full"
-        lang={locale === 'zh' ? 'zh-CN' : 'en'}
-        style={{ backgroundColor: 'var(--bg-vacuum)', color: 'var(--text-primary)' }}
-      >
-        <TopNav locale={locale} onLocaleChange={setLocale} />
-        <AtelierPaperGrain />
-        <main>
-          <HeroStageSection
-            locale={locale}
-            stageMode={stageMode}
-            onStageModeChange={setStageMode}
-            thetaRad={thetaRad}
-            phiRad={phiRad}
-            onQuantumAnglesChange={handleQuantumAnglesChange}
-          />
-          <FlagshipSpotlightSection locale={locale} />
-          <ProjectsPreviewSection locale={locale} />
-          <QuantumLabSection
-            locale={locale}
-            thetaRad={thetaRad}
-            phiRad={phiRad}
-            onAnglesChange={handleQuantumAnglesChange}
-          />
-          <AgentSystemsSection locale={locale} />
-          <RoboticsChamberSection
-            locale={locale}
-            xrayStage={<OpticalXRayStage locale={locale} />}
-          />
-        </main>
-        <SiteFooter locale={locale} />
-        <FlowStudioDrawer locale={locale} />
-      </div>
-    </FlowPreviewProvider>
+    <div className="folio" lang={locale === 'zh' ? 'zh-CN' : 'en'}>
+      <a className="skip" href="#flagships">{locale === 'zh' ? '跳到作品' : 'Skip to projects'}</a>
+      <Masthead locale={locale} switchLanguage={switchLanguage} />
+      <main>
+        <Opening locale={locale} reduced={reduced} screening={!!screening} watch={() => setScreening('watch')} />
+        <Portfolio locale={locale} reduced={reduced} />
+      </main>
+      {screening &&
+        <Screening locale={locale} direct={screening === 'link'} close={closeScreening} />}
+    </div>
   );
 }
-
-export default App;

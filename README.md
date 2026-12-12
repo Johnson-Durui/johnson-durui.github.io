@@ -1,85 +1,56 @@
-# Johnson-Durui Personal Website
+# Johnson Du · 循光 / Following Light
 
-专注于高星开源 AI 系统、多智能体协同集群，以及纯软件量子仿真与抗量子密码研发的个人技术主站（累计 `1,287 ★ / 126 Forks`：Companion-Space `954 ★` + ApexCluster `331 ★` + law-exam-atlas `2 ★`）。全站采用 **Photonic Daylight & Architectural Optical Quartz（光子昼光与建筑级光学石英：`#F4F7FC` / `#EBF0F8` / `#FFFFFF`、`#0B1324` 深石板墨色、`#0066B8` 相干蓝宝石与 `#9E5800` 光学琥珀铜）** 浅色高对比视觉体系，为纯静态构建，内置 8 槽位 Google Flow 电影级动态媒体与实时试映工作台，可直接部署到 GitHub Pages。
+[打开个人站](https://johnson-durui.github.io/) · [观看 36 秒短片](https://johnson-durui.github.io/?film=1) · [English](https://johnson-durui.github.io/?lang=en) · [互动实验室](https://johnson-durui.github.io/#quantum)
 
-A static personal flagship site for Johnson-Durui crafted in a **Photonic Daylight & Architectural Optical Quartz** light design (`#F4F7FC` / `#EBF0F8` / `#FFFFFF` surfaces, WCAG AA/AAA `#0B1324` & `#475872` typography, `#0066B8` coherent sapphire & `#9E5800` optical bronze accents), spotlighting high-star open-source AI systems (`1,287 ★ / 126 Forks`), multi-agent clusters, and pure-software quantum simulation & post-quantum cryptography R&D, with built-in Google Flow cinema loops and an instant audition studio.
+[![蓝金日蚀下的湖岸，Johnson Du 个人站](public/social.jpg)](https://johnson-durui.github.io/)
 
-## 页面结构 · Page structure
+两束光相遇，一定会更亮吗？一群飞鸟如何同时转向？一页课本能不能变成一堂实验课？
 
-| 顺序 | Section | 文件 · File | 内容 · Content |
-| --- | --- | --- | --- |
-| 1 | `#quantum-stage` | `src/sections/HeroStageSection.tsx` | 全屏 Three.js Bloch 态空间 / 相干干涉 / PQC 格密码晶格舞台 + 高星双旗舰速览丝带 · Full-bleed WebGL stage, Flow ambient loop, and Flagship Traction Ribbon (`1,287 ★`) |
-| 2 | `#flagships` | `src/sections/FlagshipSpotlightSection.tsx` | 高星开源旗舰剧场：Companion-Space (`954 ★`) 参数化白板交互、ApexCluster (`331 ★`) 增长曲线与 6 厂商路由器、law-exam-atlas (`2 ★`) `Ctrl+K` 检索预览 · High-star flagship cinema theater with live Google Flow loops & interactive micro-demos |
-| 3 | `#projects` | `src/sections/ProjectsPreviewSection.tsx` | 8 个公开开源仓库与 2 套纯软件量子研发套件矩阵 · Complete 10-work personal open-source and Quantum/PQC R&D catalog |
-| 4 | `#quantum` | `src/sections/QuantumLabSection.tsx` | QuantumVista Studio 与 QShield PQC 研发实验台（正在研发，本地纯软件） · Active R&D workbench, pure software, unpublished |
-| 5 | `#agents` | `src/sections/AgentSystemsSection.tsx` | 多智能体拉格朗日平衡与 DAG 数据包模拟 · Multi-agent equilibrium and DAG packet simulator |
-| 6 | `#architecture` | `src/sections/RoboticsChamberSection.tsx` + `src/components/OpticalXRayStage.tsx` | 五层纯软件内核 X-Ray 光学透视与四大工程支柱 · 5-layer pure-software kernel X-ray lens and engineering pillars |
-| 7 | `#method` | `src/sections/SiteFooter.tsx` | 可验证协作工程方法、Flow Media Studio 入口与 GitHub 直达终端 · Engineering method, Flow Studio drawer trigger, and GitHub footer |
+从《循光》出发，试试[伴学空间](https://johnson-durui.github.io/Companion-Space/demo/)、[ApexCluster](https://johnson-durui.github.io/ApexCluster/) 和[法硕真题关系网](https://johnson-durui.github.io/law-exam-atlas/)。量子实验的相关代码收录在 [QuantumVista 与 QShield](https://github.com/Johnson-Durui/QuantumVista-QShield)。
 
-Hero 的量子门与 Quantum Lab 的 θ / φ 滑块共享 `src/App.tsx` 中的同一份量子态，二者都会实时驱动三维舞台。
+## 快速启动
 
-## Google Flow 动态视频与静帧接入 · Flow Media Cinema
-
-站点为 8 个核心视觉槽位内置了零 404 自动发现与热重载架构（`vite.config.ts` 虚拟清单 `virtual:flow-media-inventory` + `<FlowMediaStage />` + `<FlowStudioDrawer />`）：
-
-- **即刻拖放预览**：访问 `?flow-preview=1` 或点击页脚「Flow 媒体工作台 / Flow Media Studio」即可在浏览器内本地拖放 MP4 / WebM / 图片进行无刷新试片。
-- **永久落盘集成**：将 Google Flow 导出的 `.mp4` / `.webm` / `.jpg` 按槽位名放入 `public/media/flow/`（详见 [FLOW_MEDIA_GUIDE.md](./FLOW_MEDIA_GUIDE.md) 与 `public/media/flow/README.txt`），开发态自动热更新，构建态自动打包进 `dist/`。
-- **8 个锁定槽位**：`hero-quantum-core`、`flagship-companion-space`、`flagship-apex-cluster`、`flagship-law-atlas`、`quantum-vista-sim`、`quantum-pqc-shield`、`agent-lagrange-field`、`method-studio-reel`。
-
-## 技术栈 · Stack
-
-- Vite 8 · React 19 · TypeScript 7 (strict)
-- Tailwind CSS v4 via `@tailwindcss/vite`, design tokens in `src/styles/tokens.css`
-- Three.js 0.186 split into its own `vendor-three` chunk (`vite.config.ts`)
-- lucide-react icons
-- Fonts: Space Grotesk + Noto Sans SC only, `tabular-nums` for telemetry
-
-## 目录 · Layout
-
-```text
-src/
-  App.tsx               shared locale, stage mode, quantum state, and Flow preview provider
-  main.tsx
-  vite-env.d.ts         Vite virtual:flow-media-inventory module types
-  types/site.ts         shared types (Locale, StageMode, FlowSlotId, FlagshipSpotlight, ...)
-  context/              FlowPreviewContext (drag-and-drop audition state + drawer controls)
-  data/                 single-source-of-truth GitHub catalog, flagship spotlights, and flowMedia manifest
-  engine/               frameBus (single rAF + scroll solver), daylight NormalBlending shaders, QuantumStageCanvas
-  components/           TopNav, SegmentedTabs, OpticalXRayStage, FlowMediaStage, FlowStudioDrawer
-  sections/             Hero, Flagship Showcase, Quantum Lab, Multi-Agent, Projects, Kernel X-Ray, Footer
-  styles/tokens.css     Photonic Daylight palette, type scale, frosted quartz glass, reduced-motion, and cinema utilities
-public/media/
-  *.jpg                 3 core optical & constellation plates
-  stills/*.jpg          4 dedicated flagship & studio default stills (flagship-companion-space, flagship-apex-cluster, quantum-pqc-shield, method-studio-craft)
-  flow/                 drop-in folder for Google Flow MP4/WebM/still assets (auto-discovered by Vite)
-tests/site-audit.test.mjs  12-test zero-dependency audit (assets, copy hygiene, confidentiality, daylight contrast & dist paths)
-github-profile-kit/     Photonic Daylight README + SVG banner for the Johnson-Durui/Johnson-Durui profile repo
-FLOW_MEDIA_GUIDE.md     Google Flow slot specs, encoding checklist, and drop-in guide
-.github/workflows/deploy-pages.yml  GitHub Pages deployment
-```
-
-## 本地运行 · Local commands
-
-```bash
+```sh
 npm ci
-npm run dev      # http://127.0.0.1:5173/
-npm run build    # tsc --noEmit && vite build -> dist/
-npm test         # node --test tests/site-audit.test.mjs
-npm run preview  # http://127.0.0.1:5190/
+npm run dev
 ```
 
-## 部署 · Deployment
+使用近期的 Node.js 22 LTS 或 Node.js 24 和 npm。开发服务默认运行在 `http://127.0.0.1:5173/`。部署前运行下列命令。
 
-`vite.config.ts` 使用 `base: './'`，构建产物全部使用相对路径，可放在任意 GitHub Pages 子路径下。推送到 `main` 分支后由 `.github/workflows/deploy-pages.yml` 自动构建并发布 `dist/`（含 `public/media/flow/` 中全部 8 支 Google Flow 8 秒无缝循环视频与 8 张配套首帧）。
+```sh
+npm run build
+npm test
+npm run preview
+```
 
-## 内容边界 · Content boundaries
+`build` 先运行 TypeScript 检查，再由 Vite 输出静态目录 `dist/`。`preview` 在 `http://127.0.0.1:5190/` 提供成品预览。媒体需通过 HTTP 访问，以支持拖动播放和字幕加载。推送到 `main` 后，[GitHub Actions](.github/workflows/deploy-pages.yml) 在 Node.js 22 上重新构建、执行测试并发布到 GitHub Pages。
 
-- 全站仅收录个人 100% 独立公开的 8 个 GitHub 原创仓库（实时核验 `1,287 ★ / 126 Forks`：Companion-Space `954 ★`、ApexCluster `331 ★`、law-exam-atlas `2 ★` 及 5 个原创项目）与 2 套个人本地纯软件量子/抗量子研发套件（共 10 项个人软件工程），零雇主、商业或私有敏感资产。
-- QuantumVista Studio 与 QShield PQC 标注为「正在研发」，为本地纯软件实现，尚未发布仓库，不涉及物理量子硬件声明。
-- Fork 仓库仅作为研究参考列出，不作为原创作品。
+## 站点维护
 
-## 无障碍与动效 · Accessibility and motion
+| 内容 | 编辑位置 |
+| --- | --- |
+| 个人简介、开场分镜、跳转与导航 | [content.ts](src/portfolio/content.ts) |
+| 开场与放映窗口 | [Opening.tsx](src/portfolio/Opening.tsx) 和 [Screening.tsx](src/portfolio/Screening.tsx) |
+| 作品、演示链接与双语说明 | [projects.ts](src/portfolio/projects.ts) |
+| 精选作品、项目索引、关于 | [Portfolio.tsx](src/portfolio/Portfolio.tsx) |
+| 实验参数、干涉图与布洛赫球 | [Laboratory.tsx](src/portfolio/Laboratory.tsx)、[Optics.tsx](src/portfolio/Optics.tsx)、[quantumMath.ts](src/engine/quantumMath.ts) |
+| 分享卡、网页标题和无脚本入口 | [index.html](index.html) 与 [social.jpg](public/social.jpg) |
+| 静态资源和计算测试 | [site-audit.test.mjs](tests/site-audit.test.mjs) |
 
-- `prefers-reduced-motion: reduce` 时停止粒子漂移、环境视频自动播放与入场动画，保留静态首帧、手动播放选项与完整交互能力。
-- WebGL 不可用时 Hero 回退为内联 SVG Bloch / 格密码晶格图。
-- 所有模式切换使用 `role="tablist"` / `role="radiogroup"` 分段控件，支持键盘方向键与移动端流畅横滚。
+项目索引按公开仓库计数，量子仿真与抗量子密码两个目录归在同一仓库。项目入口和界面录制于 2026 年 12 月 12 日核对。星标为当日里程碑。更新条目或影片时一并维护测试里的链接、尺寸、帧率与时长。
+
+- 语言可用 `?lang=zh` 和 `?lang=en` 指定。页面记住手动选择。
+- 项目筛选可分享，例如 [智能体项目](https://johnson-durui.github.io/?topic=agents#projects)。
+- [旧版互动展厅](https://johnson-durui.github.io/?archive=20261207) 保留了早期页面、当时的项目说明与数据，按需加载。旧的 `#agents` 和 `#architecture` 直达链接会进入相应历史章节。
+- [Flow 媒体工作台](https://johnson-durui.github.io/?flow-preview=1) 管理旧版展厅的素材。详见 [接入指南](FLOW_MEDIA_GUIDE.md) 和 [旧版说明](https://github.com/Johnson-Durui/johnson-durui.github.io/blob/ae7764097503312d7676c80e3ea27543834fe4a0/README.md)。
+
+## 影片与实验
+
+开场日蚀、折射、群鸟和纸莲用 AI 辅助创作的场景底图与程序化光效、三维粒子和分层动画合成。横竖屏分别取景。作品封面是概念画面，点击后可看从各项目公开演示录制的真实操作。
+
+- [开场与短片](public/media/light) 使用 H.264 / AAC、30 fps 并将 MP4 元数据前置。首页开场默认静音，访客可以跳转镜头、暂停和开声音。离开首屏会暂停。减少动态、节省流量或 2G 模式下先显示海报。
+- 点击「观看短片」再加载带片名和真实界面的剪辑。支持 1080p、720p 和独立的 9∶16 竖版。播放器有英文字幕、文字版与下载入口。直达链接默认静音。
+- [作品操作片段](public/media/work) 为 1280 × 720 静音短视频。课堂与协作片段来自公开的示范课与任务回放。
+- 干涉示意使用两束等强相干光。探测点归一化光强为 cos²(Δφ / 2)。画面用颜色区分波形，计算不依赖颜色。单量子比特采用计算基，P(0) = cos²(θ / 2)，P(1) = sin²(θ / 2)。这些都是浏览器内的教学模型。
+
+原创器乐配乐使用 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 管弦乐采样（CC0）。英文字体 Manrope 和 Instrument Serif 随站点自托管，授权文件见 [fonts](public/fonts/)。

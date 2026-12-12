@@ -1,0 +1,100 @@
+.laboratory.inset{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(#090b12,#040b16 55%,#090c16);padding-top:clamp(44px,4.7vw,84px);padding-bottom:clamp(58px,6vw,100px)}
+.laboratory:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 38% 54% at 67% 46%,#0a386a6e,transparent),radial-gradient(ellipse 30% 52% at 86% 54%,#53183938,transparent)}
+.lab-bar,.experiments,.lab-notes,.lab-notes a,.field figcaption,.lab-buttons,.folio .lab-buttons button{display:flex;align-items:center}
+.lab-bar{justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;z-index:1}
+.experiments{gap:28px}
+.folio .experiments button{position:relative;min-height:48px;font-size:15px;font-weight:600;color:#aeb5c8;transition:color .22s}
+.folio .experiments button:hover,.folio .experiments button[aria-pressed=true]{color:white}
+.experiments button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#87ddff,#ffb18c)}
+.experiment{display:grid;grid-template-columns:39% 61%;align-items:center;margin:clamp(10px,1.2vw,24px) 0 clamp(37px,3vw,65px)}
+.hypothesis{grid-area:1/1;align-self:end;z-index:1;animation:lift .46s var(--ease) both}
+.hypothesis h3{font-size:clamp(29px,2.52vw,50px);font-weight:540;letter-spacing:-.035em;line-height:1.43;text-wrap:balance}
+.folio:lang(en) .hypothesis h3{font-size:clamp(28px,2.73vw,52px);line-height:1.22;letter-spacing:-.052em}
+.hypothesis p{margin:21px 0 0;color:#c1c8d4;line-height:1.9;font-size:clamp(15px,1.12vw,19px);min-height:4em;max-width:min(97%,25em);text-wrap:pretty}
+.folio:lang(en) .hypothesis p{min-height:5.7em}
+.parameters{grid-area:2/1;align-self:start;z-index:1;margin-top:29px;max-width:min(92%,430px)}
+.angle{display:grid;align-items:center;grid-template-columns:1fr auto;font-size:14px;cursor:pointer}
+.angle b{font-size:20px;font-weight:550;color:#ffdabf;font-variant-numeric:tabular-nums}
+.angle input{grid-column:1/-1;width:100%;margin:0;height:40px;appearance:none;cursor:ew-resize;background:transparent}
+.angle input::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#50d4fc,#bcacfc 50%,#fda777);border-radius:12px}
+.angle input::-moz-range-track{height:3px;background:linear-gradient(90deg,#50d4fc,#bcacfc 50%,#fda777);border-radius:12px}
+.angle input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7.5px;background:#fff;border-radius:50%;box-shadow:0 0 0 6px #d4edff19,0 0 18px #c7d2fe88}
+.angle input::-moz-range-thumb{width:18px;height:18px;background:white;border:none;border-radius:50%;box-shadow:0 0 0 6px #d4edff19,0 0 18px #c7d2fe88}
+.lab-buttons{gap:12px;margin-top:16px}
+.folio .lab-buttons button{height:44px;min-width:0;flex:1;border:1px solid #ffffff4d;border-radius:50px;font-size:14px;gap:6px;justify-content:center;transition:background-color .22s,border-color .22s,color .22s}
+.lab-buttons span{font-size:13px}
+.folio .lab-buttons button:hover,.folio .lab-buttons button[aria-pressed=true]{background:#f8f7f5;color:#10141b;border-color:transparent}
+.field{grid-area:1/2/3/3;display:flex;flex-direction:column;align-items:center;width:100%;align-self:center;min-width:0;position:relative}
+.instrument{width:min(112%,90svh);aspect-ratio:1.44;position:relative;mask-image:linear-gradient(90deg,transparent 0%,black 15%,black 85%,transparent)}
+.instrument canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(180deg,transparent,black 8% 92%,transparent)}
+.field figcaption{font-size:14px;gap:18px;color:#b0bbcf;font-weight:500}
+.field figcaption strong{font-size:22px;font-weight:550;font-variant-numeric:tabular-nums;color:#ffddc7;min-width:49px;margin-inline:6px}
+.field figcaption span{border-left:1px solid #fff4;padding-left:18px;letter-spacing:.025em}
+.lab-notes{border-top:1px solid var(--rule);padding-top:21px;gap:32px;font-size:14px;color:#adb6c6;flex-wrap:wrap}
+.folio .lab-notes a{gap:6px;min-height:40px;font-weight:650;color:#fff}
+.lab-notes a:hover{color:#ffbe9a}
+@media(max-width:1080px){
+  .experiment{grid-template-columns:42% 58%;margin-top:50px}
+  .field figcaption{font-size:13px;gap:10px}
+  .field figcaption strong{font-size:19px;margin:0 3px}
+  .field figcaption span{padding-left:10px}
+  .parameters{max-width:96%}
+  .hypothesis p{min-height:5.7em}
+  .lab-buttons{gap:7px}
+  .lab-buttons span{font-size:12px}
+  .folio .lab-buttons button{font-size:13px}
+  .folio:lang(en) .lab-buttons:not(.gates) button{height:56px;flex-direction:column;gap:0}
+}
+@media(max-width:820px){
+  .experiment{margin-top:36px;grid-template-columns:1fr}
+  .hypothesis,.parameters,.field{grid-area:auto;width:100%}
+  .hypothesis{grid-row:1}
+  .parameters{grid-row:3;max-width:min(100%,510px);margin:29px auto 0}
+  .field{grid-row:2}
+  .hypothesis h3{font-size:clamp(23px,4vw,30px);line-height:1.55}
+  .hypothesis br{display:none}
+  .folio:lang(en) .hypothesis br{display:inline}
+  .hypothesis p,.folio:lang(en) .hypothesis p{max-width:38em;min-height:3.6em;line-height:1.8;margin-top:13px}
+  .instrument{width:min(125%,668px);margin:-4px 0}
+  .lab-buttons{gap:12px}
+  .lab-notes{gap:0 22px}
+}
+@media(max-width:670px){
+  .laboratory.inset{padding-block:40px 50px}
+  .laboratory:before{background:radial-gradient(ellipse 60% 24% at 36% 50%,#0a386a63,transparent),radial-gradient(ellipse 41% 20% at 75% 50%,#61132b4d,transparent)}
+  .lab-bar{display:block}
+  .experiments{margin-top:15px}
+  .folio .experiments button{font-size:14px}
+  .hypothesis h3{font-size:clamp(20px,5.45vw,28px)}
+  .experiment{margin:24px 0 33px}
+  .hypothesis p,.folio:lang(en) .hypothesis p{margin-top:9px;font-size:14px}
+  .field figcaption{font-size:12px}
+  .lab-buttons{gap:8px;margin-top:9px}
+  .lab-notes{font-size:13px;padding-top:14px;gap:0 20px}
+}
+@media(max-width:405px){
+  .lab-notes>span{flex-basis:100%}
+  .lab-buttons span{font-size:11px}
+  .field figcaption strong{font-size:17px}
+  .field figcaption{gap:7px}
+}
+
+@media(max-width:670px){
+  .experiment{margin-top:21px}
+  .laboratory.inset{padding-top:32px}
+  .instrument{width:min(120%,53svh)}
+  .parameters{margin-top:18px}
+  .angle input{height:36px}
+  .hypothesis p,.folio:lang(en) .hypothesis p{min-height:3.65em}
+}
+@media(max-height:715px) and (max-width:490px){
+  .laboratory.inset{padding-top:24px}
+  .experiments{margin-top:10px}
+  .folio .experiments button{min-height:41px}
+  .experiment{margin-top:16px}
+  .instrument{width:min(112%,42svh)}
+  .parameters{margin-top:13px}
+  .hypothesis p{font-size:13px;line-height:1.65}
+  .angle input{height:33px}
+  .angle b{font-size:17px}
+}

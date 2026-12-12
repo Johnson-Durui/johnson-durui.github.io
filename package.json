@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Quantum Cryo-Optics & Multi-Agent Engineering Flagship Site for Johnson-Durui",
+  "description": "Johnson Du's bilingual portfolio, Following Light and interactive physics experiments",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc --noEmit && vite build",
