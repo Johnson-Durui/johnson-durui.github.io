@@ -1448,15 +1448,19 @@ for (const [file, width, height] of [
   });
 }
 
-test('The cinema release is fast-start 3840×2160 AV1 with 8,640 video samples and AAC', async t => {
-  const file = 'media/blink/72/in-an-instant-4k120.mp4';
-  if (!fs.existsSync(path.join(PROJECT_ROOT, 'public', file)) && !process.env.GITHUB_ACTIONS) {
-    return t.skip('Install the optional release with npm run film:4k');
-  }
-  const { duration, filmTitle } = await loadContent();
-  const title = filmTitle.zh + ' · ' + filmTitle.en + ' — Johnson Du';
-  assertWebMp4(file, { width: 3840, height: 2160, duration, fps: 120, audio: true, title, codec: 'av01' });
-});
+for (const file of ['in-an-instant-4k120.mp4', 'in-an-instant-4k120-lite.mp4']) {
+  test(file + ' is fast-start 3840×2160 AV1 with 8,640 video samples and AAC', async t => {
+    const asset = 'media/blink/72/' + file;
+    const target = path.join(PROJECT_ROOT, 'public', asset);
+    if (!fs.existsSync(target) && !process.env.GITHUB_ACTIONS) {
+      return t.skip('Install the optional releases with npm run film:4k');
+    }
+    const { duration, filmTitle } = await loadContent();
+    const title = filmTitle.zh + ' · ' + filmTitle.en + ' — Johnson Du';
+    assertWebMp4(asset, { width: 3840, height: 2160, duration, fps: 120, audio: true, title, codec: 'av01' });
+    if (file.endsWith('-lite.mp4')) assert.ok(fs.statSync(target).size < 160_000_000);
+  });
+}
 
 for (const clip of ['companion', 'apex', 'law']) {
   test('Project clip / ' + clip + ' is sized and encoded for web playback', () => {
@@ -1553,7 +1557,8 @@ test('Cinema fits its orientation and leaves headroom on a constrained link', as
 });
 
 test('4K 120 fps is opt-in in the cinema and keeps a 1080p recovery path', async () => {
-  const { filmQuality } = await loadContent();
+  const { filmQuality, is4kQuality } = await loadContent();
+  const app = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8');
   const screening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Screening.tsx'), 'utf8');
   const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
   assert.equal(filmQuality({ tall: false, lean: false, downlink: 1000 }, 3840, []), '1080');
@@ -1561,7 +1566,14 @@ test('4K 120 fps is opt-in in the cinema and keeps a 1080p recovery path', async
   assert.doesNotMatch(opening, /4k120/i);
   assert.match(screening, /'4k120': filmAssets \+ 'in-an-instant-4k120\.mp4'/);
   assert.match(screening, /<option value="4k120">.*4K · 120 帧.*4K · 120 fps/);
-  assert.match(screening, /direct && new URLSearchParams\(location.search\).get\('quality'\) === '4k120'/);
+  assert.match(screening, /direct && new URLSearchParams\(location.search\).get\('quality'\)/);
+  for (const quality of ['4k120', '4k120-lite']) assert.ok(is4kQuality(quality));
+  for (const other of [null, false, '4k', '1080', '4k120-other']) assert.equal(is4kQuality(other), false);
+  assert.match(screening, /is4kQuality\(requested\)/);
+  assert.match(app, /is4kQuality\(url.searchParams.get\('quality'\)\).*url.searchParams.delete\('quality'\)/);
+  assert.match(screening, /<option value="4k120-lite">.*4K 120 · 流畅.*4K 120 · Lite/);
+  assert.match(screening, /changeSource\('4k120-lite'\)/);
+  assert.match(screening, /removeEventListener\('waiting', onWaiting\)/);
   assert.match(screening, /changeSource\('1080'\)/);
   assert.match(screening, /href=\{sources\[quality\]\} download/);
 });

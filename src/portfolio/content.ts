@@ -123,6 +123,10 @@ export function introFile({ tall, lean, conserve, downlink }: Conditions, width:
   return !lean && width >= 960 && rate >= 7 ? 'intro.mp4' : 'intro-small.mp4';
 }
 
+export function is4kQuality(value: unknown): value is '4k120' | '4k120-lite' {
+  return value === '4k120' || value === '4k120-lite';
+}
+
 export function filmQuality({ tall, lean, downlink }: Conditions, width: number, resources: readonly Transfer[]) {
   const rate = availableMbps(downlink, resources);
   if (tall) {

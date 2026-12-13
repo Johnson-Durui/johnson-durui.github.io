@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Masthead } from './portfolio/Masthead';
 import { Opening } from './portfolio/Opening';
-import { filmTitle, initialLocale } from './portfolio/content';
+import { filmTitle, initialLocale, is4kQuality } from './portfolio/content';
 import { Portfolio } from './portfolio/Portfolio';
 import { useReducedMotion } from './engine/useReducedMotion';
 import Screening from './portfolio/Screening';
@@ -16,7 +16,7 @@ export function App() {
     if (screening === 'link') {
       const url = new URL(location.href);
       url.searchParams.delete('film');
-      if (url.searchParams.get('quality') === '4k120') url.searchParams.delete('quality');
+      if (is4kQuality(url.searchParams.get('quality'))) url.searchParams.delete('quality');
       history.replaceState(history.state, '', url);
     }
     setScreening(null);

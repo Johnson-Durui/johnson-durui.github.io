@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Captions, Download, Volume2, VolumeX } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { cuesFor, filmAssets, filmQuality, filmTitle, shotAt, shots, viewingConditions } from './content';
+import { cuesFor, filmAssets, filmQuality, filmTitle, is4kQuality, shotAt, shots, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
@@ -11,6 +11,7 @@ const sources = {
   tall720: filmAssets + 'in-an-instant-vertical-720.mp4?v=7',
   '540': filmAssets + 'in-an-instant-540.mp4?v=7',
   '4k120': filmAssets + 'in-an-instant-4k120.mp4',
+  '4k120-lite': filmAssets + 'in-an-instant-4k120-lite.mp4',
   '1080': filmAssets + 'in-an-instant.mp4?v=7',
   '720': filmAssets + 'in-an-instant-720.mp4?v=7',
 };
@@ -19,15 +20,18 @@ function recommendedQuality(): Quality {
   return filmQuality(viewingConditions(), innerWidth, performance.getEntriesByType('resource') as PerformanceResourceTiming[]);
 }
 
-type Status = 'buffer' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
+type Status = 'buffer' | 'lagging' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
 
 export default function Screening({ locale, close, direct }: { locale: Locale; close: () => void; direct: boolean }) {
   const zh = locale === 'zh';
   const video = useRef<HTMLVideoElement>(null);
   const previous = useRef({ time: 0, play: true, muted: direct, volume: 1 });
-  const [quality, setQuality] = useState<Quality>(() =>
-    direct && new URLSearchParams(location.search).get('quality') === '4k120' ? '4k120' : recommendedQuality());
-  const selected = useRef(quality === '4k120');
+  const [quality, setQuality] = useState<Quality>(() => {
+    const requested = direct && new URLSearchParams(location.search).get('quality');
+    return is4kQuality(requested) ? requested : recommendedQuality();
+  });
+  const ultraHD = is4kQuality(quality);
+  const selected = useRef(ultraHD);
   const vertical = quality === 'vertical' || quality === 'tall720' || quality === 'tall540';
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
@@ -58,7 +62,21 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       if (!closed && !settled) setStatus('slow');
     }, 14000);
 
+    let rebuffer = 0;
+    function onWaiting() {
+      // A slow connection can stall after a successful start. Let the viewer
+      // keep 4K and 120 fps without silently changing their quality choice.
+      if (!settled || quality !== '4k120' || rebuffer || media.paused) return;
+      rebuffer = window.setTimeout(() => {
+        rebuffer = 0;
+        if (!closed && !media.paused && !media.error && media.readyState < media.HAVE_FUTURE_DATA) {
+          setStatus('lagging');
+        }
+      }, 2500);
+    }
     const done = () => {
+      clearTimeout(rebuffer);
+      rebuffer = 0;
       clearTimeout(delayed);
       settled = true;
     };
@@ -72,6 +90,9 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       setStatus(media.muted ? 'muted' : 'ready');
     }
     function onPause() {
+      clearTimeout(rebuffer);
+      rebuffer = 0;
+      setStatus(current => current === 'lagging' ? 'gesture' : current);
       if (!media.error) resume.play = false;
     }
     function failure() {
@@ -88,6 +109,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
 
     media.addEventListener('loadedmetadata', seek);
     media.addEventListener('playing', onPlaying);
+    media.addEventListener('waiting', onWaiting);
     media.addEventListener('pause', onPause);
     media.addEventListener('timeupdate', syncScene);
     media.addEventListener('error', failure);
@@ -127,6 +149,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       done();
       media.removeEventListener('loadedmetadata', seek);
       media.removeEventListener('playing', onPlaying);
+      media.removeEventListener('waiting', onWaiting);
       media.removeEventListener('pause', onPause);
       media.removeEventListener('timeupdate', syncScene);
       media.removeEventListener('error', failure);
@@ -251,6 +274,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           <option value="tall720">{zh ? '竖 720p' : '9∶16 720p'}</option>
           <option value="tall540">{zh ? '竖 540p' : '9∶16 540p'}</option>
           <option value="4k120">{zh ? '4K · 120 帧' : '4K · 120 fps'}</option>
+          <option value="4k120-lite">{zh ? '4K 120 · 流畅' : '4K 120 · Lite'}</option>
           <option value="1080">1080p</option>
           <option value="720">720p</option>
           <option value="540">540p</option>
@@ -276,6 +300,11 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           <track src={filmAssets + 'en.vtt?v=7'} kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
+        {status === 'lagging' && (
+          <button type="button" className="listen" onClick={() => changeSource('4k120-lite')}>
+            {zh ? '切换到流畅 4K' : 'Switch to 4K Lite'}
+          </button>
+        )}
         {status === 'muted' && (
           <button type="button" className="listen" onClick={unmuteNow}>
             <Volume2 size={16} />
@@ -287,11 +316,14 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
             <p>
               {status === 'slow'
                 ? (zh ? '网络较慢，影片还在加载。' : 'This film is taking a while to load.')
-                : quality === '4k120'
+                : ultraHD
                   ? (zh ? '4K 版暂时无法播放，需支持 AV1 解码。' : '4K playback unavailable. AV1 decoding is required.')
                   : (zh ? '影片暂时无法播放。' : 'Playback is unavailable.')}
             </p>
-            {quality === '4k120' && (
+            {quality === '4k120' && status === 'slow' && (
+              <button type="button" onClick={() => changeSource('4k120-lite')}>{zh ? '切换到流畅 4K' : 'Switch to 4K Lite'}</button>
+            )}
+            {ultraHD && (
               <button type="button" onClick={() => changeSource('1080')}>{zh ? '切换到 1080p' : 'Switch to 1080p'}</button>
             )}
             <button type="button" onClick={() => changeSource(quality)}>{zh ? '重试' : 'Retry'}</button>
@@ -341,7 +373,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
               <a href={filmAssets + 'credits.txt?v=7'} target="_blank" rel="noreferrer">{zh ? '完整署名' : 'Film credits'}</a>
             </p>
             <p>
-              {zh ? '4K 版每秒 120 帧，动画和字幕逐帧渲染，部分实拍镜头用光流补帧。播放需要支持 AV1 解码。' : 'The 4K edition runs at 120 fps. Animation and titles were rendered frame by frame. Live footage uses motion interpolation where needed. Playback requires AV1 decoding.'}
+              {zh ? '两档 4K 均为每秒 120 帧，需支持 AV1 解码。流畅版约 139 MB，高码率版约 445 MB。动画和字幕逐帧渲染，部分实拍镜头用光流补帧。' : 'Both 4K editions run at 120 fps and require AV1 decoding. Lite is about 139 MB. The higher bitrate edition is about 445 MB. Animation and titles were rendered frame by frame. Live footage uses motion interpolation where needed.'}
             </p>
             <p>
               {zh ? '原创器乐配乐，无对白。管弦乐采样选自' : 'Original instrumental score, no dialogue. Orchestral samples from'}{' '}

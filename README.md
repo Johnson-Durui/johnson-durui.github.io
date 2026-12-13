@@ -1,6 +1,6 @@
 # Johnson Du · 瞬息之间 / In an Instant
 
-[打开个人站](https://johnson-durui.github.io/) · [观看 72 秒短片](https://johnson-durui.github.io/?film=1) · [4K 120 帧](https://johnson-durui.github.io/?film=1&quality=4k120) · [English](https://johnson-durui.github.io/?lang=en) · [互动实验室](https://johnson-durui.github.io/#quantum)
+[打开个人站](https://johnson-durui.github.io/) · [观看 72 秒短片](https://johnson-durui.github.io/?film=1) · [流畅 4K 120 帧](https://johnson-durui.github.io/?film=1&quality=4k120-lite) · [高码率 4K 120 帧](https://johnson-durui.github.io/?film=1&quality=4k120) · [English](https://johnson-durui.github.io/?lang=en) · [互动实验室](https://johnson-durui.github.io/#quantum)
 
 [![星空与海面之间，Johnson Du 个人站](public/social.jpg)](https://johnson-durui.github.io/)
 
@@ -57,7 +57,7 @@ npm run preview
 
 - [首页开场和影院常规版](public/media/blink/72) 共 72 秒，每秒 30 帧，使用 H.264 / AAC，MP4 元数据前置。浏览器先显示首帧海报，脚本就绪后接入开场。首页配有中英文逐帧定时的文字，浏览器限制有声自动播放时会静音播放，可点声音按钮切换。离开首屏会暂停，减少动态、节省流量或 2G 模式下不放影片，直接显示片尾的海面和手绘涟漪。
 - [影院模式](https://johnson-durui.github.io/?film=1)和 [English screening](https://johnson-durui.github.io/?film=1&lang=en) 提供横屏和竖屏各三个规格，分别为 1080p、720p、540p，支持切换清晰度、英文字幕、文字版和下载。直达链接默认静音。首次播放根据屏幕与浏览器提供的网络信息、本站已有资源的加载速度选择版本，无需额外测速。
-- [4K 影院](https://johnson-durui.github.io/?film=1&quality=4k120) 提供 3840 × 2160、120 fps 的横屏 AV1 / AAC 版，共 8,640 帧。动画和字幕按 120 fps 渲染，实拍素材分辨率和帧率各异，按镜头做了光流补帧。首页和影院默认画质不会加载这个文件。流畅观看建议使用支持 AV1 硬解的设备、120 Hz 以上的屏幕和高速网络。播放遇到问题时可切回 1080p。
+- [4K 影院](https://johnson-durui.github.io/?film=1&quality=4k120) 提供两档 3840 × 2160、120 fps 的横屏 AV1 / AAC 视频，均为 8,640 帧。[流畅版](https://johnson-durui.github.io/?film=1&quality=4k120-lite)约 139 MB，高码率版约 445 MB。动画和字幕按 120 fps 渲染，实拍素材分辨率和帧率各异，按镜头做了光流补帧。首页和影院默认画质不会加载这两个文件。流畅观看建议使用支持 AV1 硬解的设备、120 Hz 以上的屏幕和高速网络。播放遇到问题时可切回 1080p。
 - 海上的虹膜、氢原子 3dxy 电子云、粒子花和水滴由程序生成。低温量子实验台照片由 NIST 提供。地月过境根据 NASA/NOAA 的 14 张卫星影像重建，国际空间站的极光影像来自 NASA，其他实拍视频选自 Pexels，灯街与片尾照片的来源和许可见完整署名。鸟群的三维模拟参考了 [Boids](https://www.red3d.com/cwr/boids/)。详见[片源与署名](public/media/blink/72/credits.txt)。
 - [作品操作片段](public/media/work) 为 1280 × 720 静音短视频。课堂与协作片段来自公开的示范课与任务回放。作品封面直接放这几段真实界面，滚动到眼前才加载和播放，离开即暂停。减少动态或节省流量时只显示静帧。
 - 干涉示意使用两束等强相干光。探测点归一化光强为 cos²(Δφ / 2)。画面用颜色区分波形，计算不依赖颜色。单量子比特采用计算基，P(0) = cos²(θ / 2)，P(1) = sin²(θ / 2)。每次门操作沿布洛赫球面转到新的状态，“测量 100 次”按当前概率抽样并累计结果。
