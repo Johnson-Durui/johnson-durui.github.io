@@ -1916,6 +1916,8 @@ test('Companion Space showcase highlights The Other End of Light (19 tutors) and
 
   const labTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Laboratory.tsx'), 'utf8');
   assert.match(labTsx, /QuantumVista \+ QShield/, 'Lab section must prominently feature the QuantumVista + QShield R&D bridge');
-  assert.match(labTsx, /33/, 'QuantumVista bridge should cite the 33 verified pure-software C++20 engines');
+  assert.match(labTsx, /33/, 'QuantumVista + QShield bridge should cite the 33 combined pure-software C++20 engines');
+  assert.match(labTsx, /26/, 'QuantumVista column should accurately cite 26 quantum simulation engines');
+  assert.match(labTsx, /7/, 'QShield column should accurately cite 7 zero-OpenSSL PQC engines');
   assert.match(labTsx, /FIPS 203\/204\/205|BIP-360/, 'QShield bridge should highlight NIST FIPS 203/204/205 and BIP-360');
 });

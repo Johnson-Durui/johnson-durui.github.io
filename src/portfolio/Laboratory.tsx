@@ -380,33 +380,33 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
           <h3 id="quantum-rd-title">QuantumVista + QShield</h3>
           <p>
             {zh
-              ? '浏览器实验室背后的纯软件 C++20 研发双旗舰：覆盖 33 个零告警量子仿真引擎与零 OpenSSL 依赖抗量子密码实现。'
-              : 'The pure-software C++20 research suite behind these browser models: 33 zero-warning quantum simulation engines and zero-OpenSSL post-quantum cryptography.'}
+              ? '浏览器实验室背后的 33 引擎纯软件 C++20 双旗舰：包含 26 个量子仿真引擎与 7 个零 OpenSSL 抗量子密码引擎。'
+              : 'The 33-engine pure-software C++20 research suite behind these browser models: 26 quantum simulation engines and 7 zero-OpenSSL post-quantum cryptography engines.'}
           </p>
         </div>
         <div className="bridge-grid">
           <div className="bridge-col">
-            <h4>{zh ? 'QuantumVista · 纯软件量子仿真' : 'QuantumVista · Pure-software simulation'}</h4>
+            <h4>{zh ? 'QuantumVista · 26 引擎纯软件量子仿真' : 'QuantumVista · 26 pure-software simulation engines'}</h4>
             <p>
               {zh
-                ? '基于 C++20 AVX2 与 OpenMP 打造 33 个核心仿真引擎，涵盖态矢、密度矩阵、张量网络与比特币 Shor ECDLP 容错资源估算。'
-                : '33 C++20 AVX2/OpenMP simulation engines spanning statevector, density matrix, tensor networks, and Shor ECDLP fault-tolerant resource estimation.'}
+                ? '基于 C++20 AVX2 与 OpenMP 打造 26 个零告警量子仿真引擎，涵盖态矢、密度矩阵、张量网络与比特币 Shor ECDLP 容错资源估算。'
+                : '26 zero-warning C++20 AVX2/OpenMP simulation engines spanning statevector, density matrix, tensor networks, and Shor ECDLP fault-tolerant resource estimation.'}
             </p>
             <div className="bridge-links">
               <a href={base + '01-quantum-cloud-platform'} target="_blank" rel="noreferrer">
                 {zh ? 'QuantumVista 模块' : 'QuantumVista suite'} <ArrowUpRight size={15} />
               </a>
               <a href={repoRoot + '/blob/main/docs/BENCHMARK_REPORT.md'} target="_blank" rel="noreferrer">
-                {zh ? '33 引擎基准报告' : 'Benchmark report'} <ArrowUpRight size={15} />
+                {zh ? '33 引擎基准报告' : '33-engine benchmarks'} <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
           <div className="bridge-col">
-            <h4>{zh ? 'QShield · 零依赖抗量子密码' : 'QShield · Zero-OpenSSL PQC'}</h4>
+            <h4>{zh ? 'QShield · 7 引擎零依赖抗量子密码' : 'QShield · 7 zero-OpenSSL PQC engines'}</h4>
             <p>
               {zh
-                ? '完整实现 NIST FIPS 203/204/205 格基与哈希签名原语及 BIP-360 抗量子迁移方案，附系统架构与 19 项工程决策文档。'
-                : 'Implements NIST FIPS 203/204/205 primitives and BIP-360 quantum-resistant migration architecture with zero OpenSSL dependency.'}
+                ? '7 个零 OpenSSL 依赖 C++20 密码引擎，完整实现 NIST FIPS 203/204/205 格基与哈希签名原语及 BIP-360 抗量子迁移方案。'
+                : '7 zero-OpenSSL C++20 cryptography engines implementing NIST FIPS 203/204/205 primitives and BIP-360 quantum-resistant migration architecture.'}
             </p>
             <div className="bridge-links">
               <a href={base + '02-pqc-security-platform'} target="_blank" rel="noreferrer">

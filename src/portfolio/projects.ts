@@ -47,7 +47,7 @@ export const projects = [
     name: text('QuantumVista + QShield', 'QuantumVista + QShield'),
     topic: 'quantum',
     language: 'C++20 · Python',
-    description: text('33 引擎纯软件 C++20 量子仿真与零 OpenSSL NIST/BIP-360 抗量子密码双旗舰。', '33-engine pure-software C++20 quantum simulation and zero-OpenSSL NIST/BIP-360 post-quantum cryptography suite.'),
+    description: text('33 引擎纯软件 C++20 双旗舰：26 个量子仿真引擎与 7 个零 OpenSSL 抗量子密码引擎。', '33-engine pure-software C++20 suite: 26 quantum simulation and 7 zero-OpenSSL NIST/BIP-360 PQC engines.'),
   },
   {
     slug: 'Cognitive-Lagrange-Point',
