@@ -1545,7 +1545,12 @@ test('Opening starts with the still that scripts take over, including when they 
     assert.ok(beforeBoot.includes('./media/blink/72/' + poster));
     assert.ok(html.includes('<link rel="preload" href="./media/blink/72/' + poster + '" as="image"'), poster + ' is fetched early');
   }
-  assert.ok(!beforeBoot.includes(filmFirst ? 'return.webp"' : 'sky'), 'The first paint must not flash the other plate');
+  if (filmFirst) {
+    // Reduced motion plays no film, so only those visitors start on the closing plate.
+    for (const source of beforeBoot.match(/<source[^>]+>/g)) {
+      assert.equal(source.includes('return'), source.includes('prefers-reduced-motion: reduce'), source);
+    }
+  } else assert.ok(!beforeBoot.includes('sky'), 'The first paint must not flash the other plate');
   assert.doesNotMatch(beforeBoot, /<video|\.mp4/);
 });
 
@@ -1596,14 +1601,19 @@ test('The about artwork uses a document-relative image even when the built CSS l
 
 const engine = (name) => import(portfolioModule('../engine/' + name));
 
-test('Every visit opens on the live sea, with the film behind its button and no playback bar', async () => {
+test('Every visit opens the same way, with no playback bar and a film that cannot trap a visitor', async () => {
   const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
   const content = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'content.ts'), 'utf8');
   const css = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'site.css'), 'utf8');
   const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
   assert.match(opening, /const still = finished \|\| quiet \|\| !filmFirst;/);
   assert.match(opening, /\{filmFirst && <video ref=\{reel\} muted playsInline/, 'The page asks for no film unless the film opens it');
-  assert.match(opening, /<button type="button" className="watch" onClick=\{watch\}/, 'The film stays one click away');
+  assert.match(opening, /<button type="button" className="watch" onClick=\{watch\}/, 'The film with sound stays one click away');
+  // Without a skip button, a film that stops arriving must give way to the sea.
+  assert.match(opening, /const patience = 10;/);
+  assert.match(opening, /if \(video\.currentTime !== reached\) reached = video\.currentTime;\s+else if \(\(waited \+= \.5\) >= patience\) finish\(\);/);
+  assert.match(opening, /if \(!disposed && error\.name === 'NotAllowedError'\) finish\(\);/, 'Refused autoplay goes to the sea');
+  assert.match(opening, /onError=\{finish\}/);
   for (const source of [opening, css]) {
     assert.doesNotMatch(source, /stage-tools|reel-index|play-control|skip-film|scroll-on|chapter/, 'The playback bar is gone');
   }

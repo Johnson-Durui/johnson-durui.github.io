@@ -86,11 +86,11 @@ export function initialLocale(): Locale {
   catch { return 'zh'; }
 }
 
-// The site opens on the live sea, and the film waits behind its button. Set this
-// to true to play the 72-second film first, muted, before it hands over to the sea.
-// index.html paints the first frame before scripts load, so swap its two return
-// plates for the sky plates to match.
-export const filmFirst: boolean = false;
+// Every visit opens on the 72-second film, muted, and the film hands over to the
+// live sea. Set this to false to open on the sea, with the film behind its button.
+// index.html paints the first frame before scripts load, so swap its sky plates
+// for the return plates to match.
+export const filmFirst: boolean = true;
 
 interface Network { saveData?: boolean; effectiveType?: string; downlink?: number }
 export function viewingConditions() {

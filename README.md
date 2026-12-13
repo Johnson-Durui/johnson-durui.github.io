@@ -30,8 +30,8 @@ npm run preview
 | 内容 | 编辑位置 |
 | --- | --- |
 | 个人简介、开场分镜、跳转与导航 | [content.ts](src/portfolio/content.ts) |
-| 首屏与放映窗口 | [Opening.tsx](src/portfolio/Opening.tsx) 和 [Screening.tsx](src/portfolio/Screening.tsx) |
-| 首屏的实时海面、瞳孔与鸟群 | [Stage.tsx](src/portfolio/Stage.tsx)、[stage.ts](src/portfolio/stage/stage.ts)、[shaders.ts](src/portfolio/stage/shaders.ts)、[flock.ts](src/engine/flock.ts) |
+| 开场与放映窗口 | [Opening.tsx](src/portfolio/Opening.tsx) 和 [Screening.tsx](src/portfolio/Screening.tsx) |
+| 片尾的实时海面、瞳孔与鸟群 | [Stage.tsx](src/portfolio/Stage.tsx)、[stage.ts](src/portfolio/stage/stage.ts)、[shaders.ts](src/portfolio/stage/shaders.ts)、[flock.ts](src/engine/flock.ts) |
 | 作品、演示链接与双语说明 | [projects.ts](src/portfolio/projects.ts) |
 | 精选作品、项目索引、关于 | [Portfolio.tsx](src/portfolio/Portfolio.tsx) |
 | 实验参数、干涉图与布洛赫球 | [Laboratory.tsx](src/portfolio/Laboratory.tsx)、[Optics.tsx](src/portfolio/Optics.tsx)、[quantumMath.ts](src/engine/quantumMath.ts) |
@@ -49,12 +49,12 @@ npm run preview
 
 ## 影片与实验
 
-一群鸟掠过暮色，一起转弯。我用笔画下飞行的弧线和几只鸟的方向，再写一段程序，让 2,048 只鸟在山前试飞。片尾把一次眨眼拉长到 8.4 秒。18 张照片和 9 个实拍片段随着弦乐加速闪过。睁眼时，蓝色与金色的浪头在海面升起，合成一只眼睛。等名字浮现，片子停在一片海上。首页一打开就是这片海，而且是活的。横屏和竖屏分别构图。
+一群鸟掠过暮色，一起转弯。我用笔画下飞行的弧线和几只鸟的方向，再写一段程序，让 2,048 只鸟在山前试飞。片尾把一次眨眼拉长到 8.4 秒。18 张照片和 9 个实拍片段随着弦乐加速闪过。睁眼时，蓝色与金色的浪头在海面升起，合成一只眼睛。等名字浮现，片子停下，海却没有停。横屏和竖屏分别构图。
 
-- 首屏是一块实时画面，进站就在，不用先等影片。水面由着色器逐帧计算，点一下海，波纹带着折射和天光向远处推开。点一下天，一滴水落下来。瞳孔随指针转动，遇到波光会收缩。影片里的那群鸟在暮色中继续飞，桌面 2,048 只，手机 1,024 只，指针靠近时像鹰一样把它们冲散。不支持 WebGL 2、开启减少动态或节省流量时，退回原来的手绘涟漪。帧率不足时自动降低渲染分辨率。
-- 首页不自动播放影片，也没有播放条，每次访问都一样。点“瞬息之间”在放映窗口里看，那里有声音、清晰度、字幕和进度。想让影片先放，把 [content.ts](src/portfolio/content.ts) 里的 `filmFirst` 改为 `true`：首页会静音放完 72 秒再接上这片海，配中英文逐帧定时的文字，离开首屏会暂停。同时把 [index.html](index.html) 的两张首帧从 `return` 换成 `sky`，测试会核对两处一致。
+- 片尾是一块实时画面。水面由着色器逐帧计算，点一下海，波纹带着折射和天光向远处推开。点一下天，一滴水落下来。瞳孔随指针转动，遇到波光会收缩。影片里的那群鸟在暮色中继续飞，桌面 2,048 只，手机 1,024 只，指针靠近时像鹰一样把它们冲散。不支持 WebGL 2、开启减少动态或节省流量时，退回原来的手绘涟漪。帧率不足时自动降低渲染分辨率。
+- 每次进站都从头播放影片，不记访问记录。首屏没有播放条，也没有跳过键，所以影片累计卡住 10 秒，或者浏览器不允许自动播放时，直接让位给这片海。想带声音看，片尾点“瞬息之间”进放映窗口，那里有声音、清晰度、字幕和进度。想让首页直接打开这片海，把 [content.ts](src/portfolio/content.ts) 里的 `filmFirst` 改为 `false`，同时把 [index.html](index.html) 的两张首帧从 `sky` 换成 `return`，测试会核对两处一致。
 
-- [短片](public/media/blink/72) 共 72 秒，每秒 30 帧，使用 H.264 / AAC，MP4 元数据前置。浏览器先显示海面的静帧，脚本就绪后换成实时画面。减少动态、节省流量或 2G 模式下保留静帧和手绘涟漪。
+- [开场与短片](public/media/blink/72) 共 72 秒，每秒 30 帧，使用 H.264 / AAC，MP4 元数据前置。浏览器先显示首帧海报，脚本就绪后接入开场。首页配有中英文逐帧定时的文字，全程静音。离开首屏会暂停，减少动态、节省流量或 2G 模式下不放影片，直接显示片尾的海面和手绘涟漪。
 - [影院模式](https://johnson-durui.github.io/?film=1)和 [English screening](https://johnson-durui.github.io/?film=1&lang=en) 提供横屏和竖屏各三个规格，分别为 1080p、720p、540p，支持切换清晰度、英文字幕、文字版和下载。直达链接默认静音。首次播放根据屏幕与浏览器提供的网络信息、本站已有资源的加载速度选择版本，无需额外测速。
 - 海上的虹膜、氢原子 3dxy 电子云、粒子花和水滴由程序生成。低温量子实验台照片由 NIST 提供。地月过境根据 NASA/NOAA 的 14 张卫星影像重建，国际空间站的极光影像来自 NASA，其他实拍视频选自 Pexels，片尾照片的来源和许可见完整署名。鸟群的三维模拟参考了 [Boids](https://www.red3d.com/cwr/boids/)。详见[片源与署名](public/media/blink/72/credits.txt)。
 - [作品操作片段](public/media/work) 为 1280 × 720 静音短视频。课堂与协作片段来自公开的示范课与任务回放。作品封面直接放这几段真实界面，滚动到眼前才加载和播放，离开即暂停。减少动态或节省流量时只显示静帧。

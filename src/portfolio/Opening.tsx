@@ -21,6 +21,10 @@ function mediaSource() {
 
 const lowerCueFrames = new Set([288, 1125, 1214, 1289, 1463, 1625]);
 
+// Nobody can skip the film, so it must not keep a visitor waiting. After this many
+// seconds without progress in all, it gives way to the sea.
+const patience = 10;
+
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
 
@@ -40,7 +44,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const paint = useCallback(() => setPainted(true), []);
   const zh = locale === 'zh';
   const quiet = reduced || !!viewingConditions().conserve;
-  // The page opens on the sea. With filmFirst the film plays first and ends on it.
+  // The page rests on the sea: after the film, or at once when no film plays first.
   const still = finished || quiet || !filmFirst;
   const card = still || ending;
   // Motion and data preferences keep the painted sea. So does a browser without WebGL.
@@ -113,6 +117,8 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     let visible = false;
     let timeout = 0;
     let canBegin = false;
+    let waited = 0;
+    let reached = -1;
 
     function run() {
       if (disposed) return;
@@ -149,9 +155,15 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     portrait.addEventListener('change', run);
     const events = ['progress', 'suspend', 'canplay', 'seeked'];
     events.forEach(event => video.addEventListener(event, run));
+    const pulse = window.setInterval(() => {
+      if (!visible || document.hidden || over.current || quiet) return;
+      if (video.currentTime !== reached) reached = video.currentTime;
+      else if ((waited += .5) >= patience) finish();
+    }, 500);
     return () => {
       disposed = true;
       clearTimeout(timeout);
+      clearInterval(pulse);
       observer.disconnect();
       document.removeEventListener('visibilitychange', run);
       portrait.removeEventListener('change', run);
