@@ -86,20 +86,11 @@ export function initialLocale(): Locale {
   catch { return 'zh'; }
 }
 
-// A visitor who has watched or skipped the opening lands on the live sea for the next month.
-const openingKey = 'jd.opening';
-const openingRest = 30 * 24 * 3600 * 1000;
-export function watchedOpening(stamp: string | null, now: number) {
-  const at = Number(stamp);
-  return Number.isFinite(at) && at > 0 && now >= at && now - at < openingRest;
-}
-export function openingWatched() {
-  try { return watchedOpening(localStorage.getItem(openingKey), Date.now()); }
-  catch { return false; }
-}
-export function rememberOpening() {
-  try { localStorage.setItem(openingKey, String(Date.now())); } catch { /* Private browsing */ }
-}
+// The site opens on the live sea, and the film waits behind its button. Set this
+// to true to play the 72-second film first, muted, before it hands over to the sea.
+// index.html paints the first frame before scripts load, so swap its two return
+// plates for the sky plates to match.
+export const filmFirst: boolean = false;
 
 interface Network { saveData?: boolean; effectiveType?: string; downlink?: number }
 export function viewingConditions() {

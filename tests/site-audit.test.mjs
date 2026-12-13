@@ -1534,13 +1534,18 @@ test('Cinema fits its orientation and leaves headroom on a constrained link', as
   assert.equal(filmQuality({ tall: false, lean: false, downlink: 12 }, 768, []), '720');
 });
 
-test('Opening starts with a still, including when scripts or motion are disabled', () => {
+test('Opening starts with the still that scripts take over, including when they are disabled', async () => {
+  const { filmFirst } = await loadContent();
   const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
   const beforeBoot = html.split('<div id="root">')[1].split('</div>')[0];
   assert.match(beforeBoot, /<picture/);
-  for (const poster of ['sky.webp', 'sky-tall.webp', 'return.webp', 'return-tall.webp']) {
+  // The live sea continues the closing plate. A film-first opening starts on its sky.
+  const plate = filmFirst ? 'sky' : 'return';
+  for (const poster of [plate + '.webp', plate + '-tall.webp']) {
     assert.ok(beforeBoot.includes('./media/blink/72/' + poster));
+    assert.ok(html.includes('<link rel="preload" href="./media/blink/72/' + poster + '" as="image"'), poster + ' is fetched early');
   }
+  assert.ok(!beforeBoot.includes(filmFirst ? 'return.webp"' : 'sky'), 'The first paint must not flash the other plate');
   assert.doesNotMatch(beforeBoot, /<video|\.mp4/);
 });
 
@@ -1591,27 +1596,21 @@ test('The about artwork uses a document-relative image even when the built CSS l
 
 const engine = (name) => import(portfolioModule('../engine/' + name));
 
-test('Returning visitors skip the opening for thirty days, before and after scripts load', async () => {
-  const { watchedOpening } = await loadContent();
-  const now = Date.UTC(2026, 11, 13);
-  const day = 24 * 3600 * 1000;
-  assert.equal(watchedOpening(null, now), false);
-  assert.equal(watchedOpening('', now), false);
-  assert.equal(watchedOpening('seen', now), false);
-  assert.equal(watchedOpening(String(now - day), now), true);
-  assert.equal(watchedOpening(String(now - 29.9 * day), now), true);
-  assert.equal(watchedOpening(String(now - 30 * day), now), false);
-  assert.equal(watchedOpening(String(now + day), now), false, 'A clock set back must not hide the film forever');
-
-  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
-  const boot = html.split('</div>')[1].split('<noscript>')[0];
-  assert.match(boot, /localStorage\.getItem\('jd\.opening'\)/);
-  assert.match(boot, /< 2592e6/, 'The poster swap and the page must agree on thirty days');
-  assert.equal(2592e6, 30 * day);
-  const content = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'content.ts'), 'utf8');
-  assert.match(content, /openingKey = 'jd\.opening'/);
+test('Every visit opens on the live sea, with the film behind its button and no playback bar', async () => {
   const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
-  assert.match(opening, /function finish\(\) \{\s+intent\.current = 'done';\s+rememberOpening\(\);/);
+  const content = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'content.ts'), 'utf8');
+  const css = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'site.css'), 'utf8');
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  assert.match(opening, /const still = finished \|\| quiet \|\| !filmFirst;/);
+  assert.match(opening, /\{filmFirst && <video ref=\{reel\} muted playsInline/, 'The page asks for no film unless the film opens it');
+  assert.match(opening, /<button type="button" className="watch" onClick=\{watch\}/, 'The film stays one click away');
+  for (const source of [opening, css]) {
+    assert.doesNotMatch(source, /stage-tools|reel-index|play-control|skip-film|scroll-on|chapter/, 'The playback bar is gone');
+  }
+  for (const source of [opening, content, html]) {
+    assert.doesNotMatch(source, /localStorage[^\n]*opening|jd\.opening/, 'Earlier visits change nothing');
+  }
+  assert.doesNotMatch(html.split('<noscript>')[0].split('</head>')[1], /<script/, 'Nothing runs before the page itself');
 });
 
 test('The live stage is laid over the two closing plates and falls back to the painted sea', () => {
@@ -1624,7 +1623,7 @@ test('The live stage is laid over the two closing plates and falls back to the p
   assert.match(shaders, /export const DROPS = 24;/);
   assert.doesNotMatch(shaders, /smoothstep\(\s*1\.\s*,\s*0\./, 'smoothstep with reversed edges is undefined in GLSL');
   const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
-  assert.match(opening, /lazy\(\(\) => import\('\.\/Stage'\)\)/, 'WebGL code loads only when the film hands over');
+  assert.match(opening, /lazy\(\(\) => import\('\.\/Stage'\)\)/, 'WebGL code stays out of the first bundle');
   assert.match(opening, /const live = still && !quiet && !painted;/);
   assert.match(opening, /<Suspense fallback=\{water\}>/);
 });
