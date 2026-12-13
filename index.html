@@ -37,6 +37,17 @@
         <img alt="" fetchpriority="high" src="./media/blink/72/sky.webp" width="1920" height="1080" style="display:block;width:100%;height:100%;object-fit:cover" />
       </picture>
     </div>
+    <script>
+      // A returning visitor skips the opening film, so start on its closing frame.
+      try {
+        var seen = +localStorage.getItem('jd.opening');
+        if (seen > 0 && Date.now() >= seen && Date.now() - seen < 2592e6) {
+          var stills = document.querySelectorAll('#root source');
+          stills[0].media = '(aspect-ratio < 1/1)';
+          stills[1].media = 'all';
+        }
+      } catch (error) {}
+    </script>
     <noscript>
       <style>#root{display:none}</style>
       <div style="padding:12vh 8vw;min-height:78vh;color:white;font:18px/1.7 sans-serif;position:relative;isolation:isolate;background:#080b12">

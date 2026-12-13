@@ -84,7 +84,9 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 .space-credit{position:absolute;left:var(--edge);bottom:calc(84px + max(3svh,16px));font-size:clamp(10px,1.4svh,16px);font-weight:540;letter-spacing:.12em;color:#eef1f7cc}
 .space-credit[data-science=true]{font-size:clamp(12px,1.86svh,23px);letter-spacing:.052em;color:#fff1df;text-shadow:0 1px 6px #040817,0 0 12px #040817}
 .hero-content{position:relative;pointer-events:none;width:fit-content;max-width:100%;opacity:0}
-.opening[data-card=true] .hero-content{pointer-events:auto;opacity:1;animation:focus-in .86s var(--ease) both}
+.opening[data-card=true] .hero-content{opacity:1;animation:focus-in .86s var(--ease) both}
+/* The name lets a click through to the sea. Only its buttons take the pointer. */
+.opening[data-card=true] .hero-actions>*{pointer-events:auto}
 .opening h1{font-size:clamp(65px,min(8.3vw,15.5svh),176px);font-weight:505;line-height:1.08;letter-spacing:-.062em;white-space:nowrap;margin-left:-.035em}
 .opening h1 em{font-size:1.16em;margin-left:.073em;letter-spacing:-.045em;color:#fff4e8}
 .intro-copy{
@@ -256,4 +258,15 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .folio *,.folio *:before,.folio *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* The closing plate, running. It sits under the exposure so the type keeps its contrast. */
+.live-plate{position:absolute;inset:0;z-index:-2;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.1s ease-out}
+.live-plate[data-live=true]{opacity:1}
+.live-credit{position:absolute;left:var(--edge);bottom:calc(84px + max(3svh,16px));font-size:clamp(10px,1.4svh,14px);font-weight:540;letter-spacing:.12em;color:#eef1f7b8;pointer-events:none;font-variant-numeric:tabular-nums;animation:develop 1.4s .5s ease-out both}
+@media(aspect-ratio < 1/1){
+  .live-credit{left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));font-size:10px;white-space:nowrap}
+}
+@media(max-height:600px) and (min-aspect-ratio:1/1){
+  .live-credit{bottom:68px}
 }

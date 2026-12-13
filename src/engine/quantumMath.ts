@@ -80,3 +80,48 @@ export function applyQuantumGate(
       };
   }
 }
+
+/** Results of measuring `shots` identically prepared qubits in the computational basis. */
+export function measureQubit(probOne: number, shots: number, random: () => number = Math.random) {
+  let one = 0;
+  for (let i = 0; i < shots; i++) if (random() < probOne) one++;
+  return { zero: shots - one, one };
+}
+
+// Each gate turns the Bloch sphere about an axis: x, y, z of the axis, then the angle.
+const turns: Record<Exclude<QuantumGateOperator, 'reset'>, readonly [number, number, number, number]> = {
+  H: [Math.SQRT1_2, 0, Math.SQRT1_2, Math.PI],
+  X: [1, 0, 0, Math.PI],
+  Z: [0, 0, 1, Math.PI],
+  S: [0, 0, 1, Math.PI / 2],
+  T: [0, 0, 1, Math.PI / 4],
+};
+
+/**
+ * The state part of the way through a gate, for drawing its path on the Bloch sphere.
+ * `progress` runs from 0 (before the gate) to 1 (after it). A reset is not a
+ * rotation, so the state glides along its meridian to |0>.
+ */
+export function gatePath(
+  gate: QuantumGateOperator,
+  thetaRad: number,
+  phiRad: number,
+  progress: number,
+): { thetaRad: number; phiRad: number } {
+  if (gate === 'reset') return { thetaRad: thetaRad * (1 - progress), phiRad };
+  const [ax, ay, az, angle] = turns[gate];
+  const turn = angle * progress, c = Math.cos(turn), s = Math.sin(turn);
+  const x = Math.sin(thetaRad) * Math.cos(phiRad);
+  const y = Math.sin(thetaRad) * Math.sin(phiRad);
+  const z = Math.cos(thetaRad);
+  // Rodrigues' rotation formula.
+  const along = (ax * x + ay * y + az * z) * (1 - c);
+  const rx = x * c + (ay * z - az * y) * s + ax * along;
+  const ry = y * c + (az * x - ax * z) * s + ay * along;
+  const rz = z * c + (ax * y - ay * x) * s + az * along;
+  const twoPi = Math.PI * 2;
+  return {
+    thetaRad: Math.acos(Math.min(1, Math.max(-1, rz))),
+    phiRad: Math.hypot(rx, ry) < 1e-12 ? phiRad : ((Math.atan2(ry, rx) % twoPi) + twoPi) % twoPi,
+  };
+}

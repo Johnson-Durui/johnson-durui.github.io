@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { Water } from './Water';
 import type { Locale } from '../types/site';
-import { creditAt, cueAt, duration, filmAssets, filmTitle, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
+import { creditAt, cueAt, duration, filmAssets, filmTitle, flockAt, hasBuffer, introFile, openingWatched, rememberOpening, shotAt, shots, signatureAt, viewingConditions } from './content';
 
 interface Props {
   locale: Locale;
@@ -10,6 +10,9 @@ interface Props {
   screening: boolean;
   watch: () => void;
 }
+
+// The live sea needs WebGL and its shaders. Fetch them when the film hands over.
+const Stage = lazy(() => import('./Stage'));
 
 function mediaSource() {
   const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
@@ -38,10 +41,18 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const [unavailable, setUnavailable] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [ready, setReady] = useState(false);
+  const [painted, setPainted] = useState(false);
+  const paint = useCallback(() => setPainted(true), []);
   const zh = locale === 'zh';
   const quiet = reduced || !!viewingConditions().conserve;
-  const still = finished || unavailable || blocked || (quiet && intent.current === 'auto');
+  // The film opens a first visit. After that it waits behind the play button.
+  const [returning] = useState(openingWatched);
+  const waits = quiet || returning;
+  const still = finished || unavailable || blocked || (waits && intent.current === 'auto');
   const card = still || ending;
+  // Motion and data preferences keep the painted sea. So does a browser without WebGL.
+  const live = still && !quiet && !painted;
+  const water = <Water reduced={reduced} zh={zh} />;
   const poster = still || active === shots.length - 1 ? 'return' : 'sky';
 
   function selectSource(video: HTMLVideoElement, time: number) {
@@ -99,7 +110,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     function run() {
       if (disposed) return;
       const auto = intent.current === 'auto';
-      if (!visible || document.hidden || intent.current === 'done' || (auto && quiet)) {
+      if (!visible || document.hidden || intent.current === 'done' || (auto && waits)) {
         video.pause();
         return;
       }
@@ -145,10 +156,11 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       events.forEach(event => video.removeEventListener(event, run));
       video.pause();
     };
-  }, [screening, quiet]);
+  }, [screening, waits]);
 
   function finish() {
     intent.current = 'done';
+    rememberOpening();
     const video = reel.current!;
     video.pause();
     if (!video.ended) {
@@ -238,7 +250,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
           </div>
         </>}
       </div>
-      {card && !screening && <Water reduced={reduced} zh={zh} />}
+      {card && !screening && (live ? <Suspense fallback={water}><Stage zh={zh} unavailable={paint} /></Suspense> : water)}
       <div className="stage-tools">
         <div className="playback">
           <button className="play-control" type="button" onClick={togglePlay} aria-label={playLabel} title={playLabel}>

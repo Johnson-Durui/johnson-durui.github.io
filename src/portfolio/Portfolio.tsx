@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, ArrowUp, ArrowUpRight, CirclePlay, CodeXml, Play, Star } from 'lucide-react';
 import type { Locale } from '../types/site';
-import { profile } from './content';
+import { profile, viewingConditions } from './content';
+import github from './github.json';
 import { categories, featured, projects, repoUrl, type Feature } from './projects';
 import { Modal } from './Modal';
 import { Laboratory } from './Laboratory';
@@ -10,18 +11,46 @@ import './portfolio.css';
 type Filter = keyof typeof categories;
 const options = Object.keys(categories) as Filter[];
 
-function Project({ item, locale, open, loadArt }: { item: Feature; locale: Locale; open: () => void; loadArt: boolean }) {
+// Stars and last pushes come from a snapshot taken when the site is built.
+const stats = github.repos as Record<string, { stars: number; forks: number; pushed: string }>;
+const count = (value: number) => value.toLocaleString('en-US');
+
+function Project({ item, locale, open, loadArt, still }: {
+  item: Feature; locale: Locale; open: () => void; loadArt: boolean; still: boolean;
+}) {
   const zh = locale === 'zh';
   const title = item.name[locale];
-  const primary = item.media === 'companion';
+  const { stars } = stats[item.slug];
+  const screen = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = screen.current;
+    if (!video || still) return;
+    // The recording runs only while most of it is on screen.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => { /* The poster stays. */ });
+      else video.pause();
+    }, { threshold: .6 });
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [loadArt, still]);
   return (
     <article className={'project ' + item.media} id={item.anchor}>
       <button className="cover" type="button" onClick={open} aria-label={(zh ? '观看操作实录 · ' : 'Watch demo · ') + title}>
-        {loadArt && <img src={'./media/work/' + item.media + '-art.webp'} width="1672" height="941" alt="" loading="lazy" decoding="async" />}
+        {loadArt && <>
+          <img src={'./media/work/' + item.media + '-art.webp'} width="1672" height="941" alt="" loading="lazy" decoding="async" />
+          <span className="screen">
+            <span className="screen-bar"><i /><i /><i /><b>{item.demo.replace('https://', '').replace(/\/$/, '')}</b></span>
+            <video ref={screen} src={'./media/work/' + item.media + '.mp4'} poster={'./media/work/' + item.media + '.webp'}
+              width="1280" height="720" muted playsInline loop preload="none" disablePictureInPicture tabIndex={-1} aria-hidden="true" />
+          </span>
+        </>}
         <span className="art-play"><Play size={17} fill="currentColor" strokeWidth={1.2} /></span>
       </button>
       <div className="project-text">
-        <div className="project-type">{item.type[locale]}{primary && <span title={zh ? '2026 年 12 月 12 日的 GitHub 星标' : 'GitHub stars on 12 December 2026'}><Star size={14} fill="currentColor" />1,000+</span>}</div>
+        <div className="project-type">{item.type[locale]}{stars >= 10 && <span title={(zh ? 'GitHub 星标，统计于 ' : 'GitHub stars as of ') + github.fetched}><Star size={14} fill="currentColor" />{count(stars)}</span>}</div>
         <h3>{title}</h3>
         <p>{item.story[locale]}</p>
         <div className="project-actions">
@@ -77,7 +106,7 @@ function Demo({ item, locale }: { item: Feature; locale: Locale }) {
   </>;
 }
 
-function Showroom({ locale }: { locale: Locale }) {
+function Showroom({ locale, reduced }: { locale: Locale; reduced: boolean }) {
   const [current, setCurrent] = useState<Feature | null>(null);
   const showroom = useRef<HTMLElement>(null);
   const [loadArt, setLoadArt] = useState(false);
@@ -93,6 +122,8 @@ function Showroom({ locale }: { locale: Locale }) {
     return () => observer.disconnect();
   }, []);
   const zh = locale === 'zh';
+  // Motion and data preferences keep the recordings as stills until they are opened.
+  const still = reduced || !!viewingConditions().conserve;
   return (
     <section ref={showroom} className="works inset" aria-labelledby="work-heading" id="flagships">
       <div className="spread-title">
@@ -100,7 +131,7 @@ function Showroom({ locale }: { locale: Locale }) {
         <a href="#projects">{zh ? '查看全部项目' : 'All projects'} <ArrowRight size={21} /></a>
       </div>
       <div className="work-set">
-        {featured.map(item => <Project key={item.slug} item={item} loadArt={loadArt} locale={locale} open={() => setCurrent(item)} />)}
+        {featured.map(item => <Project key={item.slug} item={item} loadArt={loadArt} still={still} locale={locale} open={() => setCurrent(item)} />)}
       </div>
       {current &&
         <Modal locale={locale} label={current.shot[locale]} close={() => setCurrent(null)} className="demo-view">
@@ -155,7 +186,13 @@ function ProjectIndex({ locale }: { locale: Locale }) {
             <a href={repoUrl(item)} target="_blank" rel="noreferrer">
               <span className="index-name">{item.name[locale]}</span>
               <span className="index-summary">{item.description[locale]}</span>
-              <span className="index-category" data-topic={item.topic}>{categories[item.topic][locale]}</span>
+              <span className="index-facts">
+                <span className="index-category" data-topic={item.topic}>{categories[item.topic][locale]}</span>
+                <span className="index-meta">
+                  {stats[item.slug].stars >= 10 && <><Star size={12} fill="currentColor" />{count(stats[item.slug].stars)} · </>}
+                  {(zh ? '更新于 ' : 'Updated ') + stats[item.slug].pushed.slice(0, 7)}
+                </span>
+              </span>
               <ArrowUpRight size={22} strokeWidth={1.65} />
             </a>
           </li>
@@ -189,7 +226,7 @@ function Colophon({ locale }: { locale: Locale }) {
 
 export function Portfolio({ locale, reduced }: { locale: Locale; reduced: boolean }) {
   return <>
-    <Showroom locale={locale} />
+    <Showroom locale={locale} reduced={reduced} />
     <Laboratory locale={locale} reduced={reduced} />
     <ProjectIndex locale={locale} />
     <Colophon locale={locale} />

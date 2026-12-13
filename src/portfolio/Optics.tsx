@@ -17,7 +17,7 @@ function ring(g: Context, r: number, ink: Ink, size = 1) {
   g.stroke();
 }
 
-function aura(g: Context, x: number, y: number, r: number, colors: string[]) {
+export function aura(g: Context, x: number, y: number, r: number, colors: string[]) {
   const grad = g.createRadialGradient(x, y, 0, x, y, r);
   colors.forEach((ink, i) => grad.addColorStop(i / colors.length, ink));
   grad.addColorStop(1, '#0000');

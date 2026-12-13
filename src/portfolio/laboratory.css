@@ -2,7 +2,7 @@
 .laboratory:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 38% 54% at 67% 46%,#0a386a6e,transparent),radial-gradient(ellipse 30% 52% at 86% 54%,#53183938,transparent)}
 .lab-bar,.experiments,.lab-notes,.lab-notes a,.field figcaption,.lab-buttons,.folio .lab-buttons button{display:flex;align-items:center}
 .lab-bar{justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;z-index:1}
-.experiments{gap:28px}
+.experiments{gap:0 28px;flex-wrap:wrap}
 .folio .experiments button{position:relative;min-height:48px;font-size:15px;font-weight:600;color:#aeb5c8;transition:color .22s}
 .folio .experiments button:hover,.folio .experiments button[aria-pressed=true]{color:white}
 .experiments button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#87ddff,#ffb18c)}
@@ -20,13 +20,26 @@
 .angle input::-moz-range-track{height:3px;background:linear-gradient(90deg,#50d4fc,#bcacfc 50%,#fda777);border-radius:12px}
 .angle input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7.5px;background:#fff;border-radius:50%;box-shadow:0 0 0 6px #d4edff19,0 0 18px #c7d2fe88}
 .angle input::-moz-range-thumb{width:18px;height:18px;background:white;border:none;border-radius:50%;box-shadow:0 0 0 6px #d4edff19,0 0 18px #c7d2fe88}
+.angle input:disabled{opacity:.32;cursor:default}
 .lab-buttons{gap:12px;margin-top:16px}
 .folio .lab-buttons button{height:44px;min-width:0;flex:1;border:1px solid #ffffff4d;border-radius:50px;font-size:14px;gap:6px;justify-content:center;transition:background-color .22s,border-color .22s,color .22s}
 .lab-buttons span{font-size:13px}
 .folio .lab-buttons button:hover,.folio .lab-buttons button[aria-pressed=true]{background:#f8f7f5;color:#10141b;border-color:transparent}
+/* Measuring: the counts settle toward the probabilities as the shots add up. */
+.lab-buttons.measure{gap:16px;margin-top:12px}
+.folio .measure button{flex:none;padding:0 19px;white-space:nowrap}
+.tally{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.45;color:#c1c8d4;font-variant-numeric:tabular-nums}
+.tally span{display:flex;gap:2px;height:3px;margin-bottom:8px;border-radius:3px;overflow:hidden}
+.tally i{min-width:0;background:#6fd3ff;transition:flex-grow .4s var(--ease)}
+.tally i+i{background:#ffab78}
 .field{grid-area:1/2/3/3;display:flex;flex-direction:column;align-items:center;width:100%;align-self:center;min-width:0;position:relative}
 .instrument{width:min(112%,90svh);aspect-ratio:1.44;position:relative;mask-image:linear-gradient(90deg,transparent 0%,black 15%,black 85%,transparent)}
 .instrument canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(180deg,transparent,black 8% 92%,transparent)}
+/* A cloud turns under the hand and a flock flees it. A vertical swipe still scrolls the page. */
+.instrument canvas[data-hand]{touch-action:pan-y;cursor:grab}
+.instrument canvas[data-hand=turn]:active{cursor:grabbing}
+.instrument canvas[data-hand=hawk]{cursor:crosshair}
+.field figcaption sub{font-size:.72em;margin:0 8px 0 1px}
 .field figcaption{font-size:14px;gap:18px;color:#b0bbcf;font-weight:500}
 .field figcaption strong{font-size:22px;font-weight:550;font-variant-numeric:tabular-nums;color:#ffddc7;min-width:49px;margin-inline:6px}
 .field figcaption span{border-left:1px solid #fff4;padding-left:18px;letter-spacing:.025em}
@@ -65,6 +78,9 @@
   .lab-bar{display:block}
   .experiments{margin-top:15px}
   .folio .experiments button{font-size:14px}
+  .experiments{gap:0 20px}
+  .lab-buttons.measure{gap:12px}
+  .tally{font-size:12px}
   .hypothesis h3{font-size:clamp(20px,5.45vw,28px)}
   .experiment{margin:24px 0 33px}
   .hypothesis p,.folio:lang(en) .hypothesis p{margin-top:9px;font-size:14px}

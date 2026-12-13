@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1 --port 5190 --strictPort",
-    "test": "node --test tests/site-audit.test.mjs"
+    "test": "node --test tests/site-audit.test.mjs",
+    "sync:github": "node scripts/sync-github.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.48.0",

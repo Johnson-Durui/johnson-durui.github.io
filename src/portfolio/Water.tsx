@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 
 interface Drop { x: number; y: number; start: number; size: number; from: number; fall: number }
 const tau = Math.PI * 2;
@@ -86,13 +86,8 @@ function paint(ctx: CanvasRenderingContext2D, drop: Drop, seconds: number) {
   ctx.restore();
 }
 
-export function Water({ zh, reduced }: { zh: boolean; reduced: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const hint = useRef<HTMLSpanElement>(null);
-  const drops = useRef<Drop[]>([]);
-  const frame = useRef(0);
-  const timer = useRef(0);
-
+/** On a tall screen the invitation sits just above the name, wherever the name lands. */
+export function useHintPlacement(hint: RefObject<HTMLSpanElement | null>) {
   useLayoutEffect(() => {
     const label = hint.current!;
     const title = label.closest('.opening')!.querySelector<HTMLElement>('.hero-content')!;
@@ -104,7 +99,16 @@ export function Water({ zh, reduced }: { zh: boolean; reduced: boolean }) {
     observer.observe(title);
     observer.observe(label.parentElement!);
     return () => observer.disconnect();
-  }, []);
+  }, [hint]);
+}
+
+export function Water({ zh, reduced }: { zh: boolean; reduced: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const hint = useRef<HTMLSpanElement>(null);
+  const drops = useRef<Drop[]>([]);
+  const frame = useRef(0);
+  const timer = useRef(0);
+  useHintPlacement(hint);
 
   useEffect(() => {
     const surface = canvas.current!;

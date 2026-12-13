@@ -19,8 +19,18 @@
 .folio .cover img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform 1s var(--ease)}
 .folio .companion .cover img{object-position:50% 25%}
 .cover:hover img,.cover:focus-visible img{transform:scale(1.045)}
+/* The real interface, running, in front of its key art. */
+.project:not(.companion) .cover img{filter:brightness(.42) saturate(.8)}
+.screen{position:absolute;z-index:1;left:50%;top:50%;width:83%;display:block;overflow:hidden;border-radius:9px;background:#0c0e15;box-shadow:0 0 0 1px #ffffff26,0 24px 64px #000000b3;transform:translate(-50%,-50%);transition:transform .7s var(--ease)}
+.cover:is(:hover,:focus-visible) .screen{transform:translate(-50%,-50%) scale(1.018)}
+.screen video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0c0e15}
+.screen-bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 11px;background:#171a23;color:#9aa1b3;font-size:11px;text-align:left}
+.screen-bar i{flex:none;width:7px;height:7px;border-radius:50%;background:#ffffff30}
+.screen-bar b{margin-left:9px;font-weight:500;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.companion .screen{left:auto;top:auto;right:3.4%;bottom:7%;width:35.5%;transform:none}
+.companion .cover:is(:hover,:focus-visible) .screen{transform:scale(1.025);transform-origin:right bottom}
 .companion .cover:before{position:absolute;content:"";z-index:1;inset:0;background:linear-gradient(90deg,#0f0b10de 0%,#0f0b1077 37%,transparent 69%)}
-.art-play{display:grid;place-items:center;width:50px;height:50px;position:absolute;right:24px;bottom:24px;border:1px solid #ffffff80;border-radius:50%;background:#0a0b1354;backdrop-filter:blur(12px);transition:color .25s,background-color .25s,transform .32s var(--ease)}
+.art-play{display:grid;place-items:center;width:50px;height:50px;position:absolute;z-index:2;right:24px;bottom:24px;border:1px solid #ffffff80;border-radius:50%;background:#0a0b1354;backdrop-filter:blur(12px);transition:color .25s,background-color .25s,transform .32s var(--ease)}
 .art-play svg{margin-left:2px}
 .cover:is(:hover,:focus-visible) .art-play{color:#10131a;background:#fff;transform:scale(1.08)}
 .companion .art-play{display:none}
@@ -67,7 +77,10 @@ html:has(.viewer[open]){overflow:hidden}
 .index-list a:hover{padding-inline:18px;background:#e9e8e3}
 .index-name{font-size:clamp(21px,1.77vw,32px);font-weight:630;letter-spacing:-.035em;line-height:1.35}
 .index-summary{font-size:15px;font-weight:500;line-height:1.68;color:#53555d}
+.index-facts{display:grid;gap:6px}
 .index-category{font-size:13px;display:flex;gap:10px;align-items:center}
+.index-meta{display:flex;align-items:center;gap:5px;font-size:12px;color:#5b5e67;font-variant-numeric:tabular-nums;white-space:nowrap}
+.index-meta svg{color:#b8792b;margin-right:-1px}
 .index-category:before{content:"";width:8px;height:8px;display:inline-block;border-radius:50%;background:#ba5535}
 .index-category[data-topic=agents]:before{background:#476cc2}.index-category[data-topic=quantum]:before{background:#8955bd}.index-category[data-topic=personal]:before{background:#167065}
 .about{position:relative;isolation:isolate;padding-bottom:32px;overflow:hidden}
@@ -89,7 +102,7 @@ a.to-top:hover svg{transform:translateY(-3px)}
   .companion .project-text{max-width:56%}
   .project-actions{gap:15px}.folio .enter{padding-inline:15px}
   .index-list a{grid-template-columns:1fr 1.1fr 1.4em;gap:16px}
-  .index-category{display:none}
+  .index-facts{display:none}
   .notes{column-gap:22px;row-gap:2px}
 }
 @media(max-width:740px){
@@ -101,6 +114,10 @@ a.to-top:hover svg{transform:translateY(-3px)}
   .folio .cover,.folio .companion .cover{position:relative;aspect-ratio:1.6;height:auto;border-radius:10px}
   .folio .companion .cover img{object-position:87% 15%;transform:scale(1.15);transform-origin:right center}
   .companion .cover:before{display:none}.companion .art-play{display:grid}
+  .folio .project .cover img{filter:brightness(.42) saturate(.8)}
+  .screen,.companion .screen{left:50%;top:50%;right:auto;bottom:auto;width:88%;transform:translate(-50%,-50%);border-radius:7px}
+  .companion .cover:is(:hover,:focus-visible) .screen{transform:translate(-50%,-50%)}
+  .screen-bar{height:22px;font-size:10px}
   .companion{display:flex;min-height:0;align-items:stretch}
   .project-text,.companion .project-text{padding:22px 0 0;max-width:none;pointer-events:auto}
   .project h3,.folio:lang(en) .companion h3{font-size:29px;margin:9px 0}

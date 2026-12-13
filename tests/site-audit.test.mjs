@@ -1588,3 +1588,290 @@ test('The about artwork uses a document-relative image even when the built CSS l
   const photo = publicAsset('media/light/scatter.webp');
   assert.equal(photo.toString('ascii', 8, 12), 'WEBP');
 });
+
+const engine = (name) => import(portfolioModule('../engine/' + name));
+
+test('Returning visitors skip the opening for thirty days, before and after scripts load', async () => {
+  const { watchedOpening } = await loadContent();
+  const now = Date.UTC(2026, 11, 13);
+  const day = 24 * 3600 * 1000;
+  assert.equal(watchedOpening(null, now), false);
+  assert.equal(watchedOpening('', now), false);
+  assert.equal(watchedOpening('seen', now), false);
+  assert.equal(watchedOpening(String(now - day), now), true);
+  assert.equal(watchedOpening(String(now - 29.9 * day), now), true);
+  assert.equal(watchedOpening(String(now - 30 * day), now), false);
+  assert.equal(watchedOpening(String(now + day), now), false, 'A clock set back must not hide the film forever');
+
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  const boot = html.split('</div>')[1].split('<noscript>')[0];
+  assert.match(boot, /localStorage\.getItem\('jd\.opening'\)/);
+  assert.match(boot, /< 2592e6/, 'The poster swap and the page must agree on thirty days');
+  assert.equal(2592e6, 30 * day);
+  const content = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'content.ts'), 'utf8');
+  assert.match(content, /openingKey = 'jd\.opening'/);
+  const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
+  assert.match(opening, /function finish\(\) \{\s+intent\.current = 'done';\s+rememberOpening\(\);/);
+});
+
+test('The live stage is laid over the two closing plates and falls back to the painted sea', () => {
+  const stage = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'stage', 'stage.ts'), 'utf8');
+  for (const plate of ['return.webp', 'return-tall.webp']) {
+    assert.ok(stage.includes("file: '" + plate + "'"));
+    assert.equal(publicAsset('media/blink/72/' + plate).toString('ascii', 8, 12), 'WEBP');
+  }
+  const shaders = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'stage', 'shaders.ts'), 'utf8');
+  assert.match(shaders, /export const DROPS = 24;/);
+  assert.doesNotMatch(shaders, /smoothstep\(\s*1\.\s*,\s*0\./, 'smoothstep with reversed edges is undefined in GLSL');
+  const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
+  assert.match(opening, /lazy\(\(\) => import\('\.\/Stage'\)\)/, 'WebGL code loads only when the film hands over');
+  assert.match(opening, /const live = still && !quiet && !painted;/);
+  assert.match(opening, /<Suspense fallback=\{water\}>/);
+});
+
+test('Flock is repeatable, keeps its speed limits and stays inside its walls', async () => {
+  const { createFlock } = await engine('flock');
+  const bounds = { minX: -1, maxX: 1, minY: -.5, maxY: .5, minZ: -.08, maxZ: .08 };
+  const first = createFlock(384, bounds, { seed: 11 });
+  const second = createFlock(384, bounds, { seed: 11 });
+  const other = createFlock(384, bounds, { seed: 12 });
+  for (let i = 0; i < 240; i++) { first.step(1 / 60); second.step(1 / 60); other.step(1 / 60); }
+  assert.deepEqual(first.state, second.state);
+  assert.notDeepEqual(first.state, other.state);
+  const { minSpeed, maxSpeed } = first.rules;
+  let depth = 0;
+  for (let i = 0; i < first.count; i++) {
+    const [x, y, z, vx, vy, vz] = first.state.subarray(i * 6, i * 6 + 6);
+    assert.ok([x, y, z, vx, vy, vz].every(Number.isFinite));
+    assert.ok(Math.abs(x) < 1.1 && Math.abs(y) < .6 && Math.abs(z) < .12, 'Bird ' + i + ' left the volume');
+    const speed = Math.hypot(vx, vy, vz);
+    assert.ok(speed > minSpeed * .999 && speed < maxSpeed * 1.001);
+    depth += z * z;
+  }
+  // The walls of a thin volume must not press the flock into a sheet.
+  assert.ok(Math.sqrt(depth / first.count) > .015);
+  first.step(10);
+  assert.ok(first.state.every(Number.isFinite), 'A long frame is clamped');
+});
+
+test('Flock birds follow a few neighbors, line up through alignment and flee a predator', async () => {
+  const { createFlock, defaultRules } = await engine('flock');
+  const bounds = { minX: -.6, maxX: .6, minY: -.47, maxY: .47, minZ: 0, maxZ: 0 };
+  const rules = { radius: .12, space: .045, minSpeed: .11, maxSpeed: .24, maxForce: .42 };
+  const run = (change) => {
+    const flock = createFlock(300, bounds, { seed: 1987, flat: true, rules: { ...rules, ...change } });
+    for (let i = 0; i < 900; i++) flock.step(1 / 30);
+    return flock;
+  };
+  const aligned = run({});
+  const loose = run({ alignment: 0 });
+  assert.ok(aligned.polarization() > loose.polarization() + .1,
+    aligned.polarization() + ' should exceed ' + loose.polarization());
+  for (let i = 0; i < aligned.count; i++) assert.equal(aligned.state[i * 6 + 2], 0, 'A flat flock stays flat');
+
+  const { neighbors } = aligned.inspect(0);
+  assert.ok(neighbors.length <= defaultRules.neighbors);
+  assert.equal(new Set(neighbors).size, neighbors.length);
+  for (const j of neighbors) {
+    assert.notEqual(j, 0);
+    const gap = Math.hypot(aligned.state[j * 6] - aligned.state[0], aligned.state[j * 6 + 1] - aligned.state[1]);
+    assert.ok(gap < rules.radius);
+  }
+
+  // Two identical flocks. A hawk waits in the middle of one of them.
+  const under = (flock) => {
+    let total = 0;
+    for (let i = 0; i < flock.count; i++) total += Math.hypot(flock.state[i * 6], flock.state[i * 6 + 1]) < .07 ? 1 : 0;
+    return total;
+  };
+  const calm = run({});
+  const hunted = run({});
+  hunted.predator = { x: 0, y: 0, z: 0, radius: .25, strength: 3.6 };
+  let passes = 0, caught = 0;
+  for (let i = 0; i < 360; i++) {
+    calm.step(1 / 30);
+    hunted.step(1 / 30);
+    passes += under(calm);
+    if (i >= 30) caught += under(hunted);
+  }
+  assert.ok(passes > 0, 'The undisturbed flock crosses the middle');
+  assert.equal(caught, 0, 'No bird stays under the hawk');
+
+  // A hawk that appears beside a bird startles it into a burst of speed, within limits.
+  const startled = run({});
+  startled.predator = { x: startled.state[0] - .02, y: startled.state[1], z: 0, radius: .25, strength: 3.6 };
+  let fastest = 0;
+  for (let i = 0; i < 12; i++) {
+    startled.step(1 / 30);
+    for (let b = 0; b < startled.count; b++) {
+      fastest = Math.max(fastest, Math.hypot(startled.state[b * 6 + 3], startled.state[b * 6 + 4]));
+    }
+  }
+  assert.ok(fastest > rules.maxSpeed * 1.2, 'A startled bird outruns the flock for a moment: ' + fastest);
+  assert.ok(fastest <= rules.maxSpeed * 1.8 + 1e-6);
+});
+
+test('Flock neighbor search favors no direction, so crowds do not settle on its grid', async () => {
+  const { createFlock } = await engine('flock');
+  // A crowd too dense to see whole. Everyone flies the same way and only cohesion acts,
+  // so each change in velocity is the pull toward the neighbors a bird chose.
+  const bounds = { minX: 0, maxX: 1, minY: 0, maxY: 1, minZ: 0, maxZ: 0 };
+  const rules = { separation: 0, alignment: 0, cohesion: 1, radius: .1, space: .03, minSpeed: .1, maxSpeed: .2, maxForce: .5 };
+  for (const axis of [0, 1]) {
+    const flock = createFlock(4000, bounds, { seed: 5, flat: true, rules });
+    for (let i = 0; i < flock.count; i++) {
+      flock.state[i * 6 + 3] = axis ? .15 : 0;
+      flock.state[i * 6 + 4] = axis ? 0 : .15;
+    }
+    const before = Float32Array.from(flock.state);
+    flock.step(1 / 240);
+    // Compare the pull with where the bird sits inside its search cell, away from the walls.
+    let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+    for (let i = 0; i < flock.count; i++) {
+      const x = before[i * 6], y = before[i * 6 + 1];
+      if (x < .25 || x > .75 || y < .25 || y > .75) continue;
+      const a = ((axis ? y : x) / rules.radius) % 1 - .5;
+      const b = flock.state[i * 6 + 3 + axis] - before[i * 6 + 3 + axis];
+      n++; sa += a; sb += b; saa += a * a; sbb += b * b; sab += a * b;
+    }
+    const correlation = (sab / n - sa / n * sb / n) / Math.sqrt((saa / n - (sa / n) ** 2) * (sbb / n - (sb / n) ** 2));
+    assert.ok(n > 800);
+    assert.ok(Math.abs(correlation) < .15, 'Pull follows the search cell along ' + 'xy'[axis] + ': ' + correlation.toFixed(3));
+  }
+});
+
+test('Hydrogen radial functions are normalized with the right size and nodes', async () => {
+  const { radial, meanRadius, laguerre, levelEnergy } = await engine('orbitals');
+  const integrate = (f, to = 160, steps = 16000) => {
+    let sum = 0;
+    for (let i = 0; i < steps; i++) sum += f((i + .5) * to / steps) * to / steps;
+    return sum;
+  };
+  for (const [n, l] of [[1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [3, 2], [4, 0], [4, 2], [4, 3]]) {
+    assert.ok(Math.abs(integrate(r => radial(n, l, r) ** 2 * r * r) - 1) < 1e-6, 'R' + n + l + ' is not normalized');
+    assert.ok(Math.abs(integrate(r => radial(n, l, r) ** 2 * r ** 3) - meanRadius(n, l)) < 1e-4);
+    let nodes = 0;
+    for (let i = 1, last = radial(n, l, .01); i < 6000; i++) {
+      const value = radial(n, l, .01 + i * .02);
+      if (value * last < 0) nodes++;
+      if (value) last = value;
+    }
+    assert.equal(nodes, n - l - 1, n + ',' + l + ' radial nodes');
+  }
+  assert.ok(Math.abs(integrate(r => radial(1, 0, r) * radial(2, 0, r) * r * r)) < 1e-8);
+  assert.ok(Math.abs(radial(1, 0, 0) - 2) < 1e-12);
+  assert.equal(laguerre(0, 3, .7), 1);
+  assert.ok(Math.abs(laguerre(2, 1, 2) - (.5 * 4 - 3 * 2 + 3)) < 1e-12);
+  near(levelEnergy(2) * 4, levelEnergy(1));
+  assert.ok(Math.abs(levelEnergy(1) + 13.6057) < 1e-3);
+});
+
+test('Real spherical harmonics are orthonormal and give the film its 3dxy cloud', async () => {
+  const { harmonic, orbital, orbitalName } = await engine('orbitals');
+  const N = 96;
+  const over = (f) => {
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      const theta = (i + .5) / N * Math.PI;
+      for (let j = 0; j < 2 * N; j++) sum += f(theta, (j + .5) / N * Math.PI) * Math.sin(theta) * (Math.PI / N) ** 2;
+    }
+    return sum;
+  };
+  const set = [[0, 0], [1, -1], [1, 0], [1, 1], [2, -2], [2, 0], [2, 2], [3, -3], [3, 1]];
+  for (const [l, m] of set) for (const [k, q] of set) {
+    const value = over((t, p) => harmonic(l, m, t, p) * harmonic(k, q, t, p));
+    assert.ok(Math.abs(value - (l === k && m === q ? 1 : 0)) < 2e-3, 'Y' + l + m + ' with Y' + k + q + ': ' + value);
+  }
+  // Four lobes between the x and y axes, alternating in sign, and nothing on the axes.
+  assert.ok(orbital(3, 2, -2, 3, 3, 0) > 0 && orbital(3, 2, -2, -3, -3, 0) > 0);
+  assert.ok(orbital(3, 2, -2, 3, -3, 0) < 0 && orbital(3, 2, -2, -3, 3, 0) < 0);
+  near(orbital(3, 2, -2, 4, 0, 0), 0);
+  assert.ok(Math.abs(orbital(3, 2, -2, 0, 0, 4)) < 1e-12);
+  assert.ok(Math.abs(orbital(1, 0, 0, 0, 0, 0) - 1 / Math.sqrt(Math.PI)) < 1e-12);
+  assert.equal(orbital(2, 1, 0, 0, 0, 0), 0);
+  assert.deepEqual(orbitalName(3, 2, -2), { shell: '3d', shape: 'xy' });
+  assert.deepEqual(orbitalName(1, 0, 0), { shell: '1s', shape: '' });
+  assert.deepEqual(orbitalName(4, 3, 0), { shell: '4f', shape: 'z³' });
+});
+
+test('Electron cloud samples follow the orbital they are drawn from', async () => {
+  const { sampleOrbital, meanRadius, orbital } = await engine('orbitals');
+  const { seeded } = await engine('flock');
+  for (const [n, l, m] of [[1, 0, 0], [2, 1, 0], [3, 2, -2], [4, 3, 0]]) {
+    const { points, radius } = sampleOrbital(n, l, m, 12000, seeded(7));
+    assert.equal(points.length, 48000);
+    let mean = 0, inside = 0, positive = 0;
+    for (let i = 0; i < 12000; i++) {
+      const [x, y, z, sign] = points.subarray(i * 4, i * 4 + 4);
+      const r = Math.hypot(x, y, z);
+      mean += r / 12000;
+      if (r <= radius) inside++;
+      if (sign > 0) positive++;
+      const value = orbital(n, l, m, x, y, z);
+      if (Math.abs(value) > 1e-7) assert.equal(sign, Math.sign(value), 'Sample ' + i + ' has the wrong sign');
+    }
+    assert.ok(Math.abs(mean / meanRadius(n, l) - 1) < .03, n + ',' + l + ' mean radius ' + mean);
+    assert.ok(inside / 12000 > .97 && inside / 12000 < .995);
+    if (l === 0) assert.equal(positive, 12000);
+    else assert.ok(Math.abs(positive / 12000 - .5) < .03, 'The lobes of ' + n + ',' + l + ',' + m + ' hold equal shares');
+    assert.deepEqual(sampleOrbital(n, l, m, 64, seeded(7)).points, sampleOrbital(n, l, m, 64, seeded(7)).points);
+  }
+});
+
+test('Lab gates sweep the Bloch sphere to the same state the gate gives, and shots follow the odds', async () => {
+  const { applyQuantumGate, computeQuantumReadout, gatePath, measureQubit } = await quantum();
+  const { seeded } = await engine('flock');
+  const vector = ({ thetaRad, phiRad }) => {
+    const state = computeQuantumReadout(thetaRad, phiRad);
+    return [state.blochX, state.blochY, state.blochZ];
+  };
+  for (const gate of ['H', 'X', 'Z', 'S', 'T']) {
+    for (const [theta, phi] of [[.53, 4.1], [1.2, .3], [2.9, 5.9], [Math.PI / 2, 0], [0, 0], [Math.PI, 1]]) {
+      const end = vector(gatePath(gate, theta, phi, 1));
+      const expected = vector(applyQuantumGate(gate, theta, phi));
+      assert.ok(Math.hypot(end[0] - expected[0], end[1] - expected[1], end[2] - expected[2]) < 1e-9, gate + ' from ' + theta + ',' + phi);
+      const start = vector(gatePath(gate, theta, phi, 0));
+      const before = vector({ thetaRad: theta, phiRad: phi });
+      assert.ok(Math.hypot(start[0] - before[0], start[1] - before[1], start[2] - before[2]) < 1e-9);
+      const middle = gatePath(gate, theta, phi, .5);
+      assert.ok(middle.thetaRad >= 0 && middle.thetaRad <= Math.PI && middle.phiRad >= 0 && middle.phiRad < 2 * Math.PI);
+    }
+  }
+  // Half of a Hadamard from |0> is a quarter turn about the diagonal axis.
+  near(computeQuantumReadout(gatePath('H', 0, 0, .5).thetaRad, 0).probOne, .25);
+  assert.deepEqual(gatePath('reset', 1.2, 2, 1), { thetaRad: 0, phiRad: 2 });
+  near(gatePath('reset', 1.2, 2, .25).thetaRad, .9);
+
+  assert.deepEqual(measureQubit(0, 50, seeded(3)), { zero: 50, one: 0 });
+  assert.deepEqual(measureQubit(1, 50, seeded(3)), { zero: 0, one: 50 });
+  const shots = measureQubit(.25, 20000, seeded(5));
+  assert.equal(shots.zero + shots.one, 20000);
+  assert.ok(Math.abs(shots.one / 20000 - .25) < .0125, 'Within four standard deviations of the Born rule');
+  assert.deepEqual(measureQubit(.25, 100, seeded(9)), measureQubit(.25, 100, seeded(9)));
+});
+
+test('Work covers play the real recordings quietly, and stars come from a build-time snapshot', async () => {
+  const { projects } = await import(
+    portfolioModule('projects', [["'./content'", contentModule], ['"./content"', contentModule]])
+  );
+  const snapshot = JSON.parse(fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'github.json'), 'utf8'));
+  assert.match(snapshot.fetched, /^20\d\d-\d\d-\d\d$/);
+  assert.deepEqual(Object.keys(snapshot.repos).sort(), projects.map(({ slug }) => slug).sort());
+  for (const [slug, repo] of Object.entries(snapshot.repos)) {
+    assert.ok(Number.isInteger(repo.stars) && repo.stars >= 0, slug + ' stars');
+    assert.ok(Number.isInteger(repo.forks) && repo.forks >= 0, slug + ' forks');
+    assert.match(repo.pushed, /^20\d\d-\d\d-\d\d$/);
+  }
+  const page = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
+  const screen = page.match(/<span className="screen">[\s\S]*?<\/span>\s*<\/>/)?.[0] ?? '';
+  for (const attribute of ['muted', 'playsInline', 'preload="none"', 'aria-hidden="true"', 'tabIndex={-1}']) {
+    assert.ok(screen.includes(attribute), 'Cover recordings need ' + attribute);
+  }
+  assert.doesNotMatch(screen, /\bcontrols\b|\bautoPlay\b/);
+  assert.doesNotMatch(page, /1,000\+/, 'The star count is no longer typed by hand');
+  // The page keeps its promise of no third-party requests.
+  for (const file of ['Portfolio.tsx', 'Laboratory.tsx', 'Stage.tsx', 'Cloud.tsx', 'Murmuration.tsx']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(SRC_DIR, 'portfolio', file), 'utf8'), /api\.github\.com|fetch\(/);
+  }
+  assert.match(fs.readFileSync(path.join(PROJECT_ROOT, 'scripts', 'sync-github.mjs'), 'utf8'), /api\.github\.com/);
+});
