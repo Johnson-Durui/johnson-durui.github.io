@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Captions, Download, Volume2 } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { cuesFor, filmAssets, filmQuality, hasBuffer, shots, viewingConditions } from './content';
+import { cuesFor, filmAssets, filmQuality, filmTitle, hasBuffer, shots, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
-  vertical: filmAssets + 'between-blinks-vertical.mp4',
-  tall540: filmAssets + 'between-blinks-vertical-540.mp4',
-  tall720: filmAssets + 'between-blinks-vertical-720.mp4',
-  '540': filmAssets + 'between-blinks-540.mp4',
-  '1080': filmAssets + 'between-blinks.mp4',
-  '720': filmAssets + 'between-blinks-720.mp4',
+  vertical: filmAssets + 'in-an-instant-vertical.mp4',
+  tall540: filmAssets + 'in-an-instant-vertical-540.mp4',
+  tall720: filmAssets + 'in-an-instant-vertical-720.mp4',
+  '540': filmAssets + 'in-an-instant-540.mp4',
+  '1080': filmAssets + 'in-an-instant.mp4',
+  '720': filmAssets + 'in-an-instant-720.mp4',
 };
 type Quality = keyof typeof sources;
 function recommendedQuality(): Quality {
@@ -30,7 +30,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
   const [retry, setRetry] = useState(0);
-  const title = zh ? '眨眼之间' : 'Between Blinks';
+  const title = filmTitle[locale];
   const ccLabel = zh ? '英文字幕' : 'English subtitles';
 
   useEffect(() => {
@@ -138,7 +138,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
   return (
     <Modal label={title} locale={locale} close={close} className={vertical ? 'screening portrait-film' : 'screening'}>
       <header>
-        <h3>{title}{zh && <em>Between Blinks</em>}</h3>
+        <h3>{title}{zh && <em lang="en">{filmTitle.en}</em>}</h3>
         <button type="button" className="subtitle" aria-pressed={captions} title={ccLabel} aria-label={ccLabel}
           onClick={toggleSubtitles}><Captions size={22} /><span>EN</span></button>
         <select aria-label={zh ? '清晰度' : 'Quality'} value={quality} onChange={event => {
@@ -160,7 +160,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
             const muted = event.currentTarget.muted;
             setStatus(state => state === 'muted' && !muted ? 'ready' : state);
           }}>
-          <track src={filmAssets + 'en.vtt'} kind="subtitles" srcLang="en" label="English" default={!zh} />
+          <track src={filmAssets + 'en.vtt?v=6'} kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
         {status === 'muted' && <button type="button" className="listen" onClick={() => { video.current!.muted = false; }}>

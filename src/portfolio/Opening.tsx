@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Maximize, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { Water } from './Water';
 import type { Locale } from '../types/site';
-import { creditAt, cueAt, duration, filmAssets, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
+import { creditAt, cueAt, duration, filmAssets, filmTitle, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
 
 interface Props {
   locale: Locale;
@@ -201,7 +201,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const playLabel = unavailable ? (zh ? '重新加载' : 'Retry') : finished ? (zh ? '重播开场' : 'Replay introduction')
     : playing ? (zh ? '暂停开场' : 'Pause introduction') : (zh ? '播放开场' : 'Play introduction');
   const soundLabel = muted ? (zh ? '开启声音' : 'Sound on') : (zh ? '静音' : 'Mute');
-  const watchLabel = zh ? '观看短片' : 'Watch film';
+  const watchLabel = zh ? '观看《' + filmTitle.zh + '》' : 'Watch ' + filmTitle.en;
   return (
     <section ref={stage} className="opening" id="quantum-stage" aria-labelledby="name" data-card={card} data-still={still}>
       <picture className="backplate" aria-hidden="true">
@@ -231,8 +231,8 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
           <p className="intro-copy">{zh ? <>我用代码探索量子世界，<br />也为学习与协作设计 AI 工具。</>
             : 'I explore quantum systems and build AI tools for learning and collaboration.'}</p>
           <div className="hero-actions">
-            <button type="button" className="watch" onClick={watch}>
-              <Play size={15} fill="currentColor" strokeWidth={1.5} />{watchLabel}<span>{clock(duration)}</span>
+            <button type="button" className="watch" onClick={watch} aria-label={watchLabel + ' · ' + clock(duration)}>
+              <Play size={15} fill="currentColor" strokeWidth={1.5} />{filmTitle[locale]}<span>{clock(duration)}</span>
             </button>
             <a className="discover" href="#flagships">{zh ? '探索作品' : 'Explore work'} <ArrowDown size={17} /></a>
           </div>
@@ -262,7 +262,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
         </div>
         <div className="film-actions">
           {!card ? <>
-            <button type="button" className="watch" onClick={watch} aria-label={zh ? '影院模式，观看完整短片' : 'Cinema, watch the full film'} title={watchLabel}>
+            <button type="button" className="watch" onClick={watch} aria-label={(zh ? '影院模式，' : 'Cinema, ') + watchLabel} title={watchLabel}>
               <Maximize size={17} strokeWidth={1.7} /><span>{zh ? '影院模式' : 'Cinema'}</span>
             </button>
             <button type="button" className="skip-film" onClick={finish}>

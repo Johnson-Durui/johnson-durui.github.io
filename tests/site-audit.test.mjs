@@ -1311,15 +1311,37 @@ test('Science labels follow the plates and the last blink plays without text', a
   assert.match(cueAt(56).zh, /下一圈涟漪/);
   assert.match(shots[3].line.zh, /弧线.*空间.*转向.*2,048/);
   assert.match(shots[3].line.en, /flight path.*neighbors.*2,048/);
-  assert.match(shots.at(-1).line.zh, /18 张新照片.*9 个实拍片段.*三角洲.*叶脉.*唱片.*陶轮.*玻璃.*泳者.*浪头.*虹膜/);
-  assert.match(shots.at(-1).line.en, /Eighteen new photographs.*nine live-action glimpses.*delta.*leaf.*record.*wheel.*glass.*swimmer.*waves.*iris/);
+  assert.match(shots.at(-1).line.zh, /18 张照片.*9 个实拍片段.*三角洲.*叶脉.*唱片.*陶轮.*玻璃.*泳者.*浪头.*虹膜/);
+  assert.match(shots.at(-1).line.en, /Eighteen photographs.*nine live-action glimpses.*delta.*leaf.*record.*wheel.*glass.*swimmer.*waves.*iris/);
   const chapters = shots.map(cuesFor);
-  assert.deepEqual(chapters.map(chapter => chapter.length), [2, 3, 1, 7, 2]);
+  assert.deepEqual(chapters.map(chapter => chapter.length), [3, 2, 1, 7, 2]);
   assert.deepEqual(chapters.flat(), cues);
+  for (const [index, chapter] of chapters.entries()) {
+    for (const cue of chapter) {
+      assert.equal(shotAt(cue.start / 30), shots[index], 'Transcript cues belong to the chapter in which they start');
+    }
+  }
   for (let frame = blinkAt * 30; frame < signatureAt * 30; frame++) {
     assert.equal(cueAt(frame / 30), undefined);
     assert.equal(creditAt(frame / 30), undefined);
   }
+});
+
+test('The bilingual film title, opening lines, credits and screening links agree', async () => {
+  const { filmTitle, filmAssets, cuesFor, shots } = await loadContent();
+  assert.deepEqual(filmTitle, { zh: '瞬息之间', en: 'In an Instant' });
+  const html = fs.readFileSync(path.join(PROJECT_ROOT, 'index.html'), 'utf8');
+  const credits = publicAsset('media/blink/72/credits.txt').toString('utf8');
+  const header = filmTitle.zh + ' / ' + filmTitle.en.toUpperCase();
+  assert.equal(credits.split(/\r?\n/)[0], header);
+  assert.ok(html.includes(filmAssets + 'in-an-instant.mp4'));
+  for (const locale of ['zh', 'en']) {
+    const title = filmTitle[locale];
+    assert.ok(html.includes(title));
+    assert.ok(shots.at(-1).line[locale].includes(title));
+  }
+  assert.deepEqual(cuesFor(shots[0]).map(cue => cue.zh), ['眨一下眼。', '我把这一瞬放慢了。', '你看，光在流动。']);
+  assert.deepEqual(cuesFor(shots[0]).map(cue => cue.en), ['Blink.', 'I slowed that instant down.', 'See how the light flows.']);
 });
 
 test('Homepage social card points at a published JPEG', () => {
@@ -1351,7 +1373,7 @@ function mp4Boxes(bytes, start = 0, end = bytes.length) {
   return boxes;
 }
 
-function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
+function assertWebMp4(relativePath, { width, height, duration, fps, audio, title }) {
   const bytes = publicAsset(relativePath);
   const match = (boxes, type) => {
     const box = boxes.find((candidate) => candidate.type === type);
@@ -1363,6 +1385,10 @@ function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
   const topLevel = mp4Boxes(bytes);
   assert.equal(topLevel[0]?.type, 'ftyp');
   const movie = match(topLevel, 'moov');
+  if (title) {
+    const metadata = bytes.subarray(movie.body, movie.end);
+    assert.ok(metadata.includes(Buffer.from(title)), relativePath + ' has the wrong embedded film title');
+  }
   assert.ok(movie.offset < match(topLevel, 'mdat').offset, 'MP4 metadata must precede media (fast start)');
   const tracks = children(movie)
     .filter((box) => box.type === 'trak')
@@ -1401,19 +1427,20 @@ function assertWebMp4(relativePath, { width, height, duration, fps, audio }) {
 for (const [file, width, height] of [
   ['intro-540.mp4', 960, 540],
   ['intro-540-tall.mp4', 540, 960],
-  ['between-blinks-vertical-540.mp4', 540, 960],
+  ['in-an-instant-vertical-540.mp4', 540, 960],
   ['intro.mp4', 1920, 1080],
   ['intro-small.mp4', 1280, 720],
   ['intro-tall.mp4', 720, 1280],
-  ['between-blinks.mp4', 1920, 1080],
-  ['between-blinks-720.mp4', 1280, 720],
-  ['between-blinks-540.mp4', 960, 540],
-  ['between-blinks-vertical-720.mp4', 720, 1280],
-  ['between-blinks-vertical.mp4', 1080, 1920],
+  ['in-an-instant.mp4', 1920, 1080],
+  ['in-an-instant-720.mp4', 1280, 720],
+  ['in-an-instant-540.mp4', 960, 540],
+  ['in-an-instant-vertical-720.mp4', 720, 1280],
+  ['in-an-instant-vertical.mp4', 1080, 1920],
 ]) {
   test('Opening media / ' + file + ' is sized and encoded for web playback', async () => {
-    const { duration } = await loadContent();
-    assertWebMp4('media/blink/72/' + file, { width, height, duration, fps: 30, audio: true });
+    const { duration, filmTitle } = await loadContent();
+    const title = filmTitle.zh + ' · ' + filmTitle.en + ' — Johnson Du';
+    assertWebMp4('media/blink/72/' + file, { width, height, duration, fps: 30, audio: true, title });
   });
 }
 

@@ -51,7 +51,7 @@ html{scroll-behavior:smooth;color-scheme:dark;scroll-padding-top:var(--head);bac
 .folio .menu-toggle{display:none}
 #mobile-menu{padding:8px 0 22px}
 #mobile-menu a{display:flex;align-items:center;gap:12px;min-height:51px;border-top:1px solid var(--rule)}
-@font-face{font-family:"Tide Text";src:url('/fonts/TideText.woff?v=50') format('woff');font-weight:590;font-display:swap}
+@font-face{font-family:"Tide Text";src:url('/fonts/TideText.woff?v=6') format('woff');font-weight:590;font-display:swap}
 .folio .signature{font-size:21px;font-weight:590;letter-spacing:-.042em}
 .signature em,.opening em,.display-i{font-family:var(--italic);font-style:italic;font-weight:400}
 .signature em{font-size:1.23em;margin-left:.08em}

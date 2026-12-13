@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Johnson Du's bilingual portfolio, Between Blinks and interactive physics experiments",
+  "description": "Johnson Du's bilingual portfolio, In an Instant and interactive physics experiments",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc --noEmit && vite build",

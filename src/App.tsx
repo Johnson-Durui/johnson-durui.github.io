@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Masthead } from './portfolio/Masthead';
 import { Opening } from './portfolio/Opening';
-import { initialLocale } from './portfolio/content';
+import { filmTitle, initialLocale } from './portfolio/content';
 import { Portfolio } from './portfolio/Portfolio';
 import { useReducedMotion } from './engine/useReducedMotion';
 import Screening from './portfolio/Screening';
@@ -23,10 +23,10 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
-    document.title = locale === 'zh'
+    document.title = screening ? filmTitle[locale] + ' · Johnson Du' : locale === 'zh'
       ? 'Johnson Du · 开源开发者 | AI 教育、多智能体与量子仿真'
       : 'Johnson Du · Open Source Developer | Learning, agents and quantum simulation';
-  }, [locale]);
+  }, [locale, screening]);
 
   function switchLanguage() {
     const sections = document.querySelectorAll('.opening,.works,.project,.laboratory,.directory,.index-list li,.about');

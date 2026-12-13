@@ -3,6 +3,7 @@ import type { Locale } from '../types/site';
 export const profile = 'https://github.com/Johnson-Durui';
 export const site = 'https://johnson-durui.github.io';
 export const filmAssets = './media/blink/72/';
+export const filmTitle = { zh: '瞬息之间', en: 'In an Instant' } as const;
 
 export const nav = [
   { id: 'flagships', zh: '精选作品', en: 'Work' },
@@ -15,7 +16,7 @@ export const shots = [
   { frame: 0, firstCue: 0, start: 0, end: 8, zh: '眨眼', en: 'Blink',
     line: { zh: '观星的人伸手指向海上的光圈。眼睛睁开，水滴落下，涟漪里泛起颜色。',
       en: 'A stargazer reaches for a ring of light above the sea. An eye opens. A drop falls, sending ripples through a wash of color.' } },
-  { frame: 1, firstCue: 2, start: 8, end: 18, zh: '花开', en: 'Bloom',
+  { frame: 1, firstCue: 3, start: 8, end: 18, zh: '花开', en: 'Bloom',
     line: { zh: '低温量子实验台的金色线缆逐渐清晰。氢原子的电子云展开四瓣，光点汇成一朵花，花瓣化作水母的伞。',
       en: 'Golden wires come into focus on a cryogenic quantum testbed. The four lobes of a hydrogen orbital echo the petals of a flower, then the bell of a jellyfish.' } },
   { frame: 2, firstCue: 5, start: 18, end: 28, zh: '逐浪', en: 'Drift',
@@ -25,8 +26,8 @@ export const shots = [
     line: { zh: '极光掠过地球边缘，车流穿过暮色。鸟群转弯，铅笔把飞行的弧线描在纸上。纸上的小箭头标出鸟如何让开一点空间，跟着身边的鸟一起转向。指尖落到键盘上，模拟的 2,048 只鸟迎风升起，转向远山。',
       en: 'An aurora sweeps the horizon. Traffic crosses a bridge at dusk. As a flock turns, a pencil traces its flight path. Small arrows show how birds leave room for their neighbors and turn together. Fingers press the keys. In a simulation, 2,048 birds rise and turn toward the mountains.' } },
   { frame: 4, firstCue: 13, start: 52, end: 72, zh: '交给你', en: 'Yours',
-    line: { zh: '手离开水面，一滴水升起，又落下。眼睛一闭，18 张新照片与 9 个实拍片段随着短促的弦音加速闪过。河流三角洲的岔道接上叶脉，旋转的唱片接上陶轮，一只贴着湿玻璃的手接上水中的泳者。眼睛睁开，蓝色和金色的浪头向上卷起，在天空汇成虹膜。Johnson Du 的名字浮现。',
-      en: 'A hand lifts from the surface. A drop rises and falls. The eye closes. Eighteen new photographs and nine live-action glimpses flick past as the strings accelerate. The branches of a river delta match the veins of a leaf. A spinning record gives way to a potter’s wheel, and a hand against wet glass gives way to a swimmer. The eye opens. Blue and gold waves curl up into an iris in the sky. The name Johnson Du appears.' } },
+    line: { zh: '手离开水面，一滴水升起，又落下。眼睛闭上，18 张照片与 9 个实拍片段随着弦乐加速闪过。三角洲的河道接上叶脉，旋转的唱片接上陶轮，手掌贴上雨中的玻璃，画面切到水里的泳者。眼睛睁开，蓝色和金色的浪头向上卷起，在天空汇成虹膜。Johnson Du 的名字和片名《' + filmTitle.zh + '》浮现。',
+      en: 'A hand lifts from the surface. A drop rises and falls. The eye closes. Eighteen photographs and nine live-action glimpses flick past as the strings accelerate. The branches of a river delta match the veins of a leaf. A spinning record gives way to a potter’s wheel, and a hand against wet glass gives way to a swimmer. The eye opens. Blue and gold waves curl up into an iris in the sky. The name Johnson Du appears above the title, ' + filmTitle.en + '.' } },
 ] as const;
 export const duration = shots[shots.length - 1].end;
 export const flockAt = 47.7;
@@ -41,8 +42,8 @@ export function shotAt(time: number) {
 // Both title cards and source captions share the 30 fps picture timeline.
 export const cues = [
   { start: 55, end: 103, zh: '眨一下眼。', en: 'Blink.' },
-  { start: 108, end: 181, zh: '我想把这一瞬放慢。', en: 'I want to slow that moment down.' },
-  { start: 190, end: 237, zh: '看光在流动。', en: 'Watch the light flow.' },
+  { start: 108, end: 181, zh: '我把这一瞬放慢了。', en: 'I slowed that instant down.' },
+  { start: 190, end: 237, zh: '你看，光在流动。', en: 'See how the light flows.' },
   { start: 288, end: 360, zh: '点越密，越可能找到电子。', en: 'Look for the electron where the dots cluster.' },
   { start: 369, end: 447, zh: '我看见了花瓣。', en: 'I see petals.' },
   { start: 544, end: 615, zh: '我爱看鱼群转弯。', en: 'I love watching a school of fish turn.' },
