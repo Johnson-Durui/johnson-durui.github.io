@@ -1929,6 +1929,9 @@ test('Opening and Screening provide accessible sound controls and preserve user 
   assert.match(opening, /const toggleSound\b/, 'Opening must provide toggleSound handler');
   assert.match(opening, /onVolumeChange=/, 'Opening video must sync audible state via onVolumeChange');
   assert.match(opening, /event\.key === 'm' \|\| event\.key === 'M'/, 'Opening must support M mute/unmute hotkey');
+  assert.match(opening, /let starting = false;/, 'Opening must guard concurrent in-flight play() attempts');
+  assert.match(opening, /if \(starting \|\| video\.error \|\| !video\.paused \|\| video\.seeking\) return;/, 'Opening run() must bail while a play() promise is pending');
+  assert.match(opening, /error\.name === 'NotAllowedError' && !video\.muted/, 'Opening must fall back to muted playback instead of aborting when unmuted play() is rejected');
 
   assert.match(screening, /\buseLayoutEffect\(/, 'Screening must start playback inside useLayoutEffect to preserve user click gesture');
   assert.match(screening, /media\.volume = 1;/, 'Screening must ensure full audible volume when unmuted');

@@ -143,8 +143,20 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     let timeout = 0;
     let canBegin = false;
     let triedUnmuted = false;
+    let starting = false;
     let waited = 0;
     let reached = -1;
+
+    function startMuted() {
+      video.muted = true;
+      setAudible(false);
+      video.play().then(() => {
+        starting = false;
+      }).catch(error => {
+        starting = false;
+        if (!disposed && error.name === 'NotAllowedError') finish();
+      });
+    }
 
     function run() {
       if (disposed) return;
@@ -154,34 +166,50 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       }
       const src = video.getAttribute('src');
       if (src && src.endsWith('-tall.mp4') !== portrait.matches) {
+        starting = false;
         selectSource(video, resumeAt.current ?? video.currentTime);
         canBegin = true;
       }
-      if (!src) selectSource(video, resumeAt.current ?? 0);
-      if (video.error || !video.paused || video.seeking) return;
+      if (!src) {
+        starting = false;
+        selectSource(video, resumeAt.current ?? 0);
+      }
+      if (starting || video.error || !video.paused || video.seeking) return;
       if (video.readyState < 2 || resumeAt.current !== null) return;
       // A slow first byte must not consume the entire startup buffer window.
       if (!timeout) timeout = window.setTimeout(() => { canBegin = true; run(); }, 3600);
       if (canBegin || hasBuffer(video, video.src.includes('540') ? 4 : 2)) {
         clearTimeout(timeout);
         canBegin = true;
+        starting = true;
         if (!triedUnmuted && !userToggledSound.current) {
           triedUnmuted = true;
           video.muted = false;
           video.volume = 1;
           video.play().then(() => {
+            starting = false;
             if (!disposed) setAudible(!video.muted && video.volume > 0);
           }).catch(() => {
-            if (disposed || over.current) return;
-            video.muted = true;
-            setAudible(false);
-            video.play().catch(error => {
-              if (!disposed && error.name === 'NotAllowedError') finish();
-            });
+            if (disposed || over.current) {
+              starting = false;
+              return;
+            }
+            startMuted();
           });
           return;
         }
-        video.play().catch(error => {
+        video.play().then(() => {
+          starting = false;
+        }).catch(error => {
+          if (disposed || over.current) {
+            starting = false;
+            return;
+          }
+          if (error.name === 'NotAllowedError' && !video.muted) {
+            startMuted();
+            return;
+          }
+          starting = false;
           if (!disposed && error.name === 'NotAllowedError') finish();
         });
       }
