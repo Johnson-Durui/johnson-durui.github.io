@@ -10,7 +10,7 @@ interface Props {
 }
 
 // The film's flock has 2,048 birds. A phone flies half of them, so they still have room.
-const flockFor = (width: number) => width < 640 ? 1024 : 2048;
+const flockFor = (width: number) => (width < 640 ? 1024 : 2048);
 
 /**
  * The film ends on a still. This keeps it running: the sea moves, the pupil
@@ -21,6 +21,7 @@ export default function Stage({ zh, unavailable }: Props) {
   const hint = useRef<HTMLSpanElement>(null);
   const live = useRef<Live | null>(null);
   const quiet = useRef(0);
+  const welcomed = useRef(false);
   const [tall, setTall] = useState(() => matchMedia('(aspect-ratio < 1/1)').matches);
   const [ready, setReady] = useState(false);
   const [birds, setBirds] = useState(2048);
@@ -43,9 +44,12 @@ export default function Stage({ zh, unavailable }: Props) {
     let disposed = false;
     let stage: Live | null = null;
     let visible = false;
+    let welcomeTimer = 0;
     setReady(false);
 
-    function run() { stage?.play(visible && !document.hidden); }
+    function run() {
+      stage?.play(visible && !document.hidden);
+    }
     function frame() {
       if (!stage) return;
       // Follow the crop of the poster underneath, so the two line up exactly.
@@ -56,7 +60,9 @@ export default function Stage({ zh, unavailable }: Props) {
       const box = surface.getBoundingClientRect();
       stage?.pointer(event.clientX - box.left, event.clientY - box.top);
     }
-    function leave() { stage?.leave(); }
+    function leave() {
+      stage?.leave();
+    }
 
     const resize = new ResizeObserver(frame);
     const watch = new IntersectionObserver(([entry]) => {
@@ -71,7 +77,21 @@ export default function Stage({ zh, unavailable }: Props) {
       setBirds(count);
       stage = createStage(surface, picture, plate, {
         birds: count,
-        ready: () => { if (!disposed) setReady(true); },
+        ready: () => {
+          if (disposed) return;
+          setReady(true);
+          // Cast one gentle welcoming droplet onto the open twilight sea so visitors
+          // immediately see the closing frame breathe and refract.
+          if (!welcomed.current) {
+            welcomed.current = true;
+            welcomeTimer = window.setTimeout(() => {
+              if (disposed || !live.current || document.hidden) return;
+              const w = surface.clientWidth;
+              const h = surface.clientHeight;
+              live.current.drop(w * (tall ? 0.52 : 0.71), h * (tall ? 0.64 : 0.78));
+            }, 1150);
+          }
+        },
         lost: unavailable,
       });
       if (!stage) return unavailable();
@@ -83,10 +103,13 @@ export default function Stage({ zh, unavailable }: Props) {
       section.addEventListener('pointermove', move, { passive: true });
       section.addEventListener('pointerdown', move, { passive: true });
       section.addEventListener('pointerleave', leave);
-    }, () => { if (!disposed) unavailable(); });
+    }, () => {
+      if (!disposed) unavailable();
+    });
 
     return () => {
       disposed = true;
+      clearTimeout(welcomeTimer);
       resize.disconnect();
       watch.disconnect();
       document.removeEventListener('visibilitychange', run);
@@ -112,19 +135,31 @@ export default function Stage({ zh, unavailable }: Props) {
     quiet.current = window.setTimeout(() => setTouched(false), 5200);
   }
 
-  return <>
-    <canvas ref={canvas} className="live-plate" data-live={ready} aria-hidden="true" />
-    {ready && <small className="live-credit">{birds.toLocaleString('en-US')}{zh ? ' 只鸟 · 实时模拟' : ' birds · Live simulation'}</small>}
-    <button type="button" className="water" onClick={drop} data-active={touched || undefined}
-      aria-label={zh ? '在海面落下一滴水' : 'Make a ripple on the sea'}>
-      <span ref={hint}>
-        <svg width="29" height="20" viewBox="0 0 29 20" fill="none" aria-hidden="true">
-          <ellipse cx="14.5" cy="14" rx="13" ry="4" stroke="currentColor" opacity=".66" />
-          <ellipse cx="14.5" cy="13" rx="7" ry="2.2" stroke="currentColor" />
-          <circle cx="14.5" cy="5" r="1.8" fill="currentColor" />
-        </svg>
-        {zh ? '落一滴水' : 'Make a ripple'}
-      </span>
-    </button>
-  </>;
+  return (
+    <>
+      <canvas ref={canvas} className="live-plate" data-live={ready} aria-hidden="true" />
+      {ready && (
+        <small className="live-credit">
+          {birds.toLocaleString('en-US')}
+          {zh ? ' 只鸟 · 群集演算' : ' birds · Boids flocking'}
+        </small>
+      )}
+      <button
+        type="button"
+        className="water"
+        onClick={drop}
+        data-active={touched || undefined}
+        aria-label={zh ? '在海面落下一滴水' : 'Make a ripple on the sea'}
+      >
+        <span ref={hint}>
+          <svg width="26" height="18" viewBox="0 0 29 20" fill="none" aria-hidden="true">
+            <ellipse cx="14.5" cy="14" rx="13" ry="4" stroke="currentColor" opacity=".66" />
+            <ellipse cx="14.5" cy="13" rx="7" ry="2.2" stroke="currentColor" />
+            <circle cx="14.5" cy="5" r="1.8" fill="currentColor" />
+          </svg>
+          {zh ? '点击海面，落一滴水' : 'Click the sea for a ripple'}
+        </span>
+      </button>
+    </>
+  );
 }

@@ -27,11 +27,16 @@ export default function Murmuration(props: Props) {
     const canvas = surface.current!;
     const g = canvas.getContext('2d');
     if (!g) return;
-    const flock = createFlock(canvas.clientWidth < 520 ? 260 : 440, { minX: -.6, maxX: .6, minY: -.47, maxY: .47, minZ: 0, maxZ: 0 }, {
-      seed: 1987, flat: true,
-      rules: { radius: .12, space: .045, minSpeed: .11, maxSpeed: .24, maxForce: .42 },
+    const flock = createFlock(canvas.clientWidth < 520 ? 260 : 440, { minX: -0.6, maxX: 0.6, minY: -0.47, maxY: 0.47, minZ: 0, maxZ: 0 }, {
+      seed: 1987,
+      flat: true,
+      rules: { radius: 0.12, space: 0.045, minSpeed: 0.11, maxSpeed: 0.24, maxForce: 0.42 },
     });
-    let raf = 0, previous = 0, told = 0, visible = false;
+    const history: [number, number][] = [];
+    let raf = 0;
+    let previous = 0;
+    let told = 0;
+    let visible = false;
     let hawk: [number, number] | null = null;
 
     function paint(now: number) {
@@ -43,15 +48,19 @@ export default function Murmuration(props: Props) {
       }
       const { separation, alignment, cohesion, reduced, report } = scene.current;
       Object.assign(flock.rules, { separation, alignment, cohesion });
-      flock.predator = hawk && { x: hawk[0], y: hawk[1], z: 0, radius: .25, strength: 3.6 };
+      flock.predator = hawk && { x: hawk[0], y: hawk[1], z: 0, radius: 0.25, strength: 3.6 };
       if (reduced) {
-        // Without motion, show where the rules lead after a few seconds.
         for (let i = 0; i < 150; i++) flock.step(1 / 30);
-      } else flock.step(Math.min(.05, (now - previous) / 1000));
+      } else {
+        flock.step(Math.min(0.05, (now - previous) / 1000));
+        history.push([flock.state[0] * UNIT, -flock.state[1] * UNIT]);
+        if (history.length > 26) history.shift();
+      }
       previous = now;
 
-      const ratio = Math.min(2, Math.max(1, canvas.clientWidth * devicePixelRatio / 720));
-      const w = Math.round(720 * ratio), h = Math.round(500 * ratio);
+      const ratio = Math.min(2, Math.max(1, (canvas.clientWidth * devicePixelRatio) / 720));
+      const w = Math.round(720 * ratio);
+      const h = Math.round(500 * ratio);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -69,13 +78,15 @@ export default function Murmuration(props: Props) {
 
     function dart(g: CanvasRenderingContext2D, i: number, size: number) {
       const o = i * 6;
-      const x = flock.state[o] * UNIT, y = -flock.state[o + 1] * UNIT;
+      const x = flock.state[o] * UNIT;
+      const y = -flock.state[o + 1] * UNIT;
       const speed = Math.hypot(flock.state[o + 3], flock.state[o + 4]) || 1;
-      const ux = flock.state[o + 3] / speed * size, uy = -flock.state[o + 4] / speed * size;
+      const ux = (flock.state[o + 3] / speed) * size;
+      const uy = (-flock.state[o + 4] / speed) * size;
       g.moveTo(x + ux * 1.5, y + uy * 1.5);
-      g.lineTo(x - ux + uy * .62, y - uy - ux * .62);
-      g.lineTo(x - ux * .45, y - uy * .45);
-      g.lineTo(x - ux - uy * .62, y - uy + ux * .62);
+      g.lineTo(x - ux + uy * 0.62, y - uy - ux * 0.62);
+      g.lineTo(x - ux * 0.45, y - uy * 0.45);
+      g.lineTo(x - ux - uy * 0.62, y - uy + ux * 0.62);
       g.closePath();
     }
 
@@ -84,10 +95,36 @@ export default function Murmuration(props: Props) {
       g.globalCompositeOperation = 'lighter';
       aura(g, -96, -30, 250, ['#07477850', '#09336e33', '#08154512']);
       aura(g, 104, 34, 236, ['#891e2740', '#6c103221', '#4612340e']);
-      if (hawk) aura(g, hawk[0] * UNIT, -hawk[1] * UNIT, .25 * UNIT, ['#ff6a4d3d', '#ff5a5a17']);
 
-      // The marked bird, as far as it can see, and the few neighbors it follows.
-      const x = flock.state[0] * UNIT, y = -flock.state[1] * UNIT;
+      if (hawk) {
+        const hx = hawk[0] * UNIT;
+        const hy = -hawk[1] * UNIT;
+        aura(g, hx, hy, 0.25 * UNIT, ['#ff725242', '#ff5a5a18']);
+        g.strokeStyle = 'rgba(255, 160, 120, 0.34)';
+        g.lineWidth = 1;
+        g.setLineDash([4, 6]);
+        g.beginPath();
+        g.arc(hx, hy, 0.22 * UNIT, 0, tau);
+        g.stroke();
+        g.setLineDash([]);
+      }
+
+      // Luminous wake ribbon behind the tracked bird
+      if (history.length > 2) {
+        for (let i = 1; i < history.length; i++) {
+          const alpha = (i / history.length) * 0.45;
+          g.strokeStyle = `rgba(255, 200, 154, ${alpha.toFixed(3)})`;
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(history[i - 1][0], history[i - 1][1]);
+          g.lineTo(history[i][0], history[i][1]);
+          g.stroke();
+        }
+      }
+
+      // The marked bird, as far as it can see, and the 7 neighbors it follows.
+      const x = flock.state[0] * UNIT;
+      const y = -flock.state[1] * UNIT;
       const { neighbors } = flock.inspect(0);
       g.setLineDash([3, 5]);
       g.strokeStyle = '#ffd9b85c';
@@ -131,7 +168,7 @@ export default function Murmuration(props: Props) {
 
     function hunt(event: PointerEvent) {
       const box = canvas.getBoundingClientRect();
-      hawk = [((event.clientX - box.left) / box.width - .5) * 1.44, .5 - (event.clientY - box.top) / box.height];
+      hawk = [((event.clientX - box.left) / box.width - 0.5) * 1.44, 0.5 - (event.clientY - box.top) / box.height];
       if (scene.current.reduced) wake();
     }
     function leave() { hawk = null; }
@@ -161,7 +198,6 @@ export default function Murmuration(props: Props) {
   }, []);
 
   useEffect(() => { scene.current = props; });
-  // The parent redraws whenever the flock reports. Only a change of rule starts a new run.
   useEffect(() => refresh.current(), [props.separation, props.alignment, props.cohesion, props.reduced]);
 
   return <canvas ref={surface} width="720" height="500" data-hand="hawk" aria-hidden="true" />;

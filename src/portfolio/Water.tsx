@@ -179,12 +179,12 @@ export function Water({ zh, reduced }: { zh: boolean; reduced: boolean }) {
     <button type="button" className="water" onClick={ripple} aria-label={zh ? '在海面落下一滴水' : 'Make a ripple on the sea'}>
       <canvas ref={canvas} width={1} height={1} aria-hidden="true" />
       <span ref={hint}>
-        <svg width="29" height="20" viewBox="0 0 29 20" fill="none" aria-hidden="true">
+        <svg width="26" height="18" viewBox="0 0 29 20" fill="none" aria-hidden="true">
           <ellipse cx="14.5" cy="14" rx="13" ry="4" stroke="currentColor" opacity=".66" />
           <ellipse cx="14.5" cy="13" rx="7" ry="2.2" stroke="currentColor" />
           <circle cx="14.5" cy="5" r="1.8" fill="currentColor" />
         </svg>
-        {zh ? '落一滴水' : 'Make a ripple'}
+        {zh ? '点击海面，落一滴水' : 'Click the sea for a ripple'}
       </span>
     </button>
   );

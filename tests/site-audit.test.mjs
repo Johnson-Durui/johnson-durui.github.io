@@ -1884,3 +1884,38 @@ test('Work covers play the real recordings quietly, and stars come from a build-
   }
   assert.match(fs.readFileSync(path.join(PROJECT_ROOT, 'scripts', 'sync-github.mjs'), 'utf8'), /api\.github\.com/);
 });
+
+test('Portfolio obeys strict 2-font cap, 3-size body tokens, zero warm beige slab, zero em-dashes, and zero pre-heading kickers', () => {
+  const siteCss = stripCommentsPreserveLines(fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'site.css'), 'utf8'), true);
+  const portfolioCss = stripCommentsPreserveLines(fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'portfolio.css'), 'utf8'), true);
+  const fontFaces = [...siteCss.matchAll(/@font-face\b/g)];
+  assert.equal(fontFaces.length, 2, 'Expected strictly 2 @font-face declarations in site.css (Manrope + Instrument Serif)');
+  for (const token of ['--text-heading', '--text-body', '--text-sm']) {
+    assert.ok(siteCss.includes(token), 'Missing locked body typography scale token ' + token + ' in site.css');
+  }
+  assert.doesNotMatch(portfolioCss, /#f6f5f0|#f4f2eb/i, 'Project directory must stay harmonized without warm-beige slab collisions');
+
+  const portfolioSourceFiles = collectFiles(path.join(SRC_DIR, 'portfolio'), ['.ts', '.tsx']);
+  for (const file of portfolioSourceFiles) {
+    const clean = stripCommentsPreserveLines(fs.readFileSync(file, 'utf8'), false);
+    assert.equal(clean.includes('\u2014'), false, rel(file) + ' must not contain em-dash (U+2014) in rendered copy');
+  }
+
+  const portfolioTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
+  const labTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Laboratory.tsx'), 'utf8');
+  assert.doesNotMatch(portfolioTsx, /className=["']project-type["']/, 'Featured works must start directly with <h3> without pre-heading kickers');
+  assert.match(portfolioTsx, /role="tablist"/, 'Project index filters should use connected segmented tablist controls');
+  assert.match(labTsx, /role="tablist"/, 'Interactive lab switcher should use connected segmented tablist controls');
+});
+
+test('Companion Space showcase highlights The Other End of Light (19 tutors) and Lab elevates pure-software QuantumVista + QShield', () => {
+  const projectsTs = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'projects.ts'), 'utf8');
+  assert.match(projectsTs, /光的另一端/, 'Companion Space showcase must highlight 《光的另一端》');
+  assert.match(projectsTs, /The Other End of Light/, 'Companion Space showcase must highlight The Other End of Light');
+  assert.match(projectsTs, /19 位原创导师|19 original tutors/, 'Companion Space showcase must reflect all 19 original tutors');
+
+  const labTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Laboratory.tsx'), 'utf8');
+  assert.match(labTsx, /QuantumVista \+ QShield/, 'Lab section must prominently feature the QuantumVista + QShield R&D bridge');
+  assert.match(labTsx, /33/, 'QuantumVista bridge should cite the 33 verified pure-software C++20 engines');
+  assert.match(labTsx, /FIPS 203\/204\/205|BIP-360/, 'QShield bridge should highlight NIST FIPS 203/204/205 and BIP-360');
+});

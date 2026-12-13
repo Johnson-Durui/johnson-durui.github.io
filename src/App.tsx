@@ -57,7 +57,7 @@ export function App() {
       <Masthead locale={locale} switchLanguage={switchLanguage} />
       <main>
         <Opening locale={locale} reduced={reduced} screening={!!screening} watch={() => setScreening('watch')} />
-        <Portfolio locale={locale} reduced={reduced} />
+        <Portfolio locale={locale} reduced={reduced} watch={() => setScreening('watch')} />
       </main>
       {screening &&
         <Screening locale={locale} direct={screening === 'link'} close={closeScreening} />}

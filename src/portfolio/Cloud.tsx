@@ -6,7 +6,8 @@ import { aura } from './Optics';
 interface Props { n: number; l: number; m: number; reduced: boolean }
 
 const REACH = 196;
-const cool = '#8fdcff', warm = '#ffb27c';
+const cool = '#8fdcff';
+const warm = '#ffb27c';
 
 /**
  * An electron cloud drawn the way an experiment would find it: every dot is one
@@ -21,15 +22,23 @@ export default function Cloud(props: Props) {
     const canvas = surface.current!;
     const g = canvas.getContext('2d');
     if (!g) return;
-    let raf = 0, previous = 0, visible = false;
-    let yaw = .62, pitch = .36, restUntil = 0;
-    let samples: Samples | null = null, drawn = '';
-    let held = false, lastX = 0, lastY = 0;
+    let raf = 0;
+    let previous = 0;
+    let visible = false;
+    let yaw = 0.62;
+    let pitch = 0.36;
+    let velYaw = 0;
+    let velPitch = 0;
+    let restUntil = 0;
+    let samples: Samples | null = null;
+    let drawn = '';
+    let held = false;
+    let lastX = 0;
+    let lastY = 0;
 
     function paint(now: number) {
       raf = 0;
       if (!visible || document.hidden) return;
-      // Displays up to 90 Hz get every frame. Faster ones get every second or third.
       if (now - previous < 9) {
         raf = requestAnimationFrame(paint);
         return;
@@ -37,16 +46,26 @@ export default function Cloud(props: Props) {
       const { n, l, m, reduced } = scene.current;
       const elapsed = Math.min(64, now - previous) / 1000;
       previous = now;
-      if (!held && !reduced && now > restUntil) yaw += elapsed * .2;
+      if (!held && !reduced) {
+        if (Math.abs(velYaw) > 0.0005 || Math.abs(velPitch) > 0.0005) {
+          yaw += velYaw;
+          pitch = Math.min(1.35, Math.max(-1.35, pitch + velPitch));
+          const damp = Math.exp(-elapsed * 5.2);
+          velYaw *= damp;
+          velPitch *= damp;
+        } else if (now > restUntil) {
+          yaw += elapsed * 0.22;
+        }
+      }
 
       const name = n + ',' + l + ',' + m;
       if (name !== drawn) {
         drawn = name;
-        // The same orbital always draws the same cloud.
         samples = sampleOrbital(n, l, m, canvas.clientWidth < 520 ? 9000 : 16000, seeded(n * 100 + l * 10 + m + 7));
       }
-      const ratio = Math.min(2, Math.max(1, canvas.clientWidth * devicePixelRatio / 720));
-      const w = Math.round(720 * ratio), h = Math.round(500 * ratio);
+      const ratio = Math.min(2, Math.max(1, (canvas.clientWidth * devicePixelRatio) / 720));
+      const w = Math.round(720 * ratio);
+      const h = Math.round(500 * ratio);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -68,6 +87,8 @@ export default function Cloud(props: Props) {
 
     function press(event: PointerEvent) {
       held = true;
+      velYaw = 0;
+      velPitch = 0;
       lastX = event.clientX;
       lastY = event.clientY;
       canvas.setPointerCapture(event.pointerId);
@@ -75,14 +96,18 @@ export default function Cloud(props: Props) {
     }
     function drag(event: PointerEvent) {
       if (!held) return;
-      yaw += (event.clientX - lastX) * .0085;
-      pitch = Math.min(1.35, Math.max(-1.35, pitch + (event.clientY - lastY) * .0065));
+      const dyaw = (event.clientX - lastX) * 0.0085;
+      const dpitch = (event.clientY - lastY) * 0.0065;
+      yaw += dyaw;
+      pitch = Math.min(1.35, Math.max(-1.35, pitch + dpitch));
+      velYaw = dyaw * 0.55;
+      velPitch = dpitch * 0.55;
       lastX = event.clientX;
       lastY = event.clientY;
     }
     function release() {
       held = false;
-      restUntil = performance.now() + 2400;
+      restUntil = performance.now() + 2200;
     }
 
     const resize = new ResizeObserver(wake);
@@ -118,10 +143,13 @@ export default function Cloud(props: Props) {
 function draw(g: CanvasRenderingContext2D, samples: Samples, yaw: number, pitch: number) {
   const { points, radius } = samples;
   const scale = REACH / radius;
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  // The orbital's z axis points up the screen. Depth is positive toward the viewer.
+  const cy = Math.cos(yaw);
+  const sy = Math.sin(yaw);
+  const cp = Math.cos(pitch);
+  const sp = Math.sin(pitch);
   const place = (x: number, y: number, z: number): [number, number, number] => {
-    const across = x * cy - y * sy, away = x * sy + y * cy;
+    const across = x * cy - y * sy;
+    const away = x * sy + y * cy;
     return [across * scale, -(z * cp - away * sp) * scale, (-away * cp - z * sp) / radius];
   };
 
@@ -130,7 +158,6 @@ function draw(g: CanvasRenderingContext2D, samples: Samples, yaw: number, pitch:
   aura(g, -96, -30, 250, ['#07477850', '#09336e33', '#08154512']);
   aura(g, 104, 34, 236, ['#891e274d', '#6c103226', '#46123410']);
 
-  // Axes, with the far half of each one dimmed.
   g.font = '500 15px Manrope, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -154,13 +181,13 @@ function draw(g: CanvasRenderingContext2D, samples: Samples, yaw: number, pitch:
       const o = i * 4;
       if (points[o + 3] !== sign) continue;
       const [x, y, depth] = place(points[o], points[o + 1], points[o + 2]);
-      const near = Math.min(1, Math.max(0, depth * .5 + .5));
+      const near = Math.min(1, Math.max(0, depth * 0.5 + 0.5));
       const size = 1.05 + near * 1.15;
-      g.globalAlpha = .2 + near * .5;
+      g.globalAlpha = 0.2 + near * 0.52;
       g.fillRect(x - size / 2, y - size / 2, size, size);
     }
   }
   g.globalAlpha = 1;
-  aura(g, 0, 0, 7, ['#ffffffd9', '#fff1d266']);
+  aura(g, 0, 0, 8, ['#ffffffd9', '#fff1d266']);
   g.restore();
 }
