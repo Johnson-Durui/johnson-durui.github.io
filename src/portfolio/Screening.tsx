@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Captions, Download, Volume2 } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Captions, Download, Volume2, VolumeX } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { Modal } from './Modal';
-import { cuesFor, filmAssets, filmQuality, filmTitle, hasBuffer, shotAt, shots, viewingConditions } from './content';
+import { cuesFor, filmAssets, filmQuality, filmTitle, shotAt, shots, viewingConditions } from './content';
 import './screening.css';
 
 const sources = {
@@ -23,12 +23,13 @@ type Status = 'buffer' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
 export default function Screening({ locale, close, direct }: { locale: Locale; close: () => void; direct: boolean }) {
   const zh = locale === 'zh';
   const video = useRef<HTMLVideoElement>(null);
-  const previous = useRef({ time: 0, play: true, muted: direct });
+  const previous = useRef({ time: 0, play: true, muted: false });
   const [quality, setQuality] = useState<Quality>(recommendedQuality);
   const selected = useRef(false);
   const vertical = quality === 'vertical' || quality === 'tall720' || quality === 'tall540';
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
+  const [muted, setMuted] = useState(direct);
   const [activeScene, setActiveScene] = useState(0);
   const [retry, setRetry] = useState(0);
   const title = filmTitle[locale];
@@ -44,55 +45,32 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     return () => media.textTracks.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
+  // Use layout effect so unmuted play() executes synchronously inside the user's click
+  // activation window (preventing browsers from expiring the gesture across async load/canplay).
+  useLayoutEffect(() => {
     const media = video.current!;
     let closed = false;
-    let requested = false;
-    let giveBufferTime = true;
+    let settled = false;
     const resume = previous.current;
-    let timer = 0;
     const delayed = window.setTimeout(() => {
-      if (!closed && !requested) setStatus('slow');
+      if (!closed && !settled) setStatus('slow');
     }, 14000);
+
+    const done = () => {
+      clearTimeout(delayed);
+      settled = true;
+    };
     const seek = () => {
       if (resume.time > 0) media.currentTime = resume.time;
     };
-    const done = () => {
-      clearTimeout(timer);
-      clearTimeout(delayed);
-      requested = true;
-    };
-    function manual() {
+    function onPlaying() {
       done();
+      setMuted(media.muted);
       setStatus(media.muted ? 'muted' : 'ready');
     }
     function failure() {
       done();
       setStatus('failed');
-    }
-    async function start() {
-      if (closed || requested || media.seeking || media.readyState < 2 || media.error) return;
-      if (!resume.play || document.hidden) {
-        done();
-        setStatus('gesture');
-        return;
-      }
-      if (giveBufferTime && !hasBuffer(media, quality === '540' || quality === 'tall540' ? 4 : 2)) {
-        if (!timer) timer = window.setTimeout(() => { giveBufferTime = false; start(); }, 4400);
-        return;
-      }
-      done();
-      try {
-        await media.play();
-      } catch {
-        if (closed || media.error) return;
-        media.muted = true;
-        try {
-          await media.play();
-        } catch {
-          if (!closed && !media.error) setStatus('gesture');
-        }
-      }
     }
     function pauseWhenHidden() {
       if (document.hidden) media.pause();
@@ -100,27 +78,47 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     function syncScene() {
       setActiveScene(shotAt(media.currentTime).frame);
     }
-    media.muted = resume.muted;
+
     media.addEventListener('loadedmetadata', seek);
-    media.addEventListener('canplay', start);
-    media.addEventListener('seeked', start);
-    media.addEventListener('progress', start);
-    media.addEventListener('suspend', start);
-    media.addEventListener('play', manual);
+    media.addEventListener('playing', onPlaying);
     media.addEventListener('timeupdate', syncScene);
     media.addEventListener('error', failure);
     document.addEventListener('visibilitychange', pauseWhenHidden);
+
     media.src = sources[quality];
-    media.load();
+    media.volume = 1;
+    media.muted = resume.muted;
+    setMuted(media.muted);
+
+    if (resume.play && !document.hidden) {
+      // Call play() immediately while user gesture is active; fall back to muted only if rejected.
+      const attempt = media.play();
+      if (attempt) {
+        attempt.catch(() => {
+          if (closed || media.error) return;
+          if (!media.muted) {
+            media.muted = true;
+            setMuted(true);
+            media.play().then(() => {
+              if (!closed) setStatus('muted');
+            }).catch(() => {
+              if (!closed && !media.error) setStatus('gesture');
+            });
+          } else {
+            setStatus('gesture');
+          }
+        });
+      }
+    } else {
+      done();
+      setStatus('gesture');
+    }
+
     return () => {
       closed = true;
       done();
       media.removeEventListener('loadedmetadata', seek);
-      media.removeEventListener('canplay', start);
-      media.removeEventListener('seeked', start);
-      media.removeEventListener('progress', start);
-      media.removeEventListener('suspend', start);
-      media.removeEventListener('play', manual);
+      media.removeEventListener('playing', onPlaying);
       media.removeEventListener('timeupdate', syncScene);
       media.removeEventListener('error', failure);
       document.removeEventListener('visibilitychange', pauseWhenHidden);
@@ -159,6 +157,26 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     setCaptions(track.mode === 'showing');
   }
 
+  function toggleAudio() {
+    const media = video.current;
+    if (!media) return;
+    media.muted = !media.muted;
+    if (!media.muted) media.volume = 1;
+    setMuted(media.muted);
+    if (!media.muted && status === 'muted') setStatus('ready');
+    if (media.paused && !media.ended) media.play().catch(() => {});
+  }
+
+  function unmuteNow() {
+    const media = video.current;
+    if (!media) return;
+    media.muted = false;
+    media.volume = 1;
+    setMuted(false);
+    setStatus('ready');
+    if (media.paused && !media.ended) media.play().catch(() => {});
+  }
+
   function jumpTo(seconds: number) {
     const media = video.current;
     if (!media) return;
@@ -173,13 +191,12 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       if (event.key === 'c' || event.key === 'C') {
         toggleSubtitles();
       } else if (event.key === 'm' || event.key === 'M') {
-        const media = video.current;
-        if (media) media.muted = !media.muted;
+        toggleAudio();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [status]);
 
   return (
     <Modal label={title} locale={locale} close={close} className={vertical ? 'screening portrait-film' : 'screening'}>
@@ -188,6 +205,17 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           {title}
           {zh && <em lang="en">{filmTitle.en}</em>}
         </h3>
+        <button
+          type="button"
+          className="subtitle audio-btn"
+          aria-pressed={!muted}
+          title={muted ? (zh ? '开启原声' : 'Sound on') : (zh ? '静音' : 'Mute')}
+          aria-label={muted ? (zh ? '开启原声' : 'Sound on') : (zh ? '静音' : 'Mute')}
+          onClick={toggleAudio}
+        >
+          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          <span>{muted ? (zh ? '静音' : 'Muted') : (zh ? '原声' : 'Sound')}</span>
+        </button>
         <button
           type="button"
           className="subtitle"
@@ -227,17 +255,18 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           aria-label={title}
           aria-describedby="scene-list"
           onVolumeChange={event => {
-            const muted = event.currentTarget.muted;
-            setStatus(state => (state === 'muted' && !muted ? 'ready' : state));
+            const isMuted = event.currentTarget.muted || event.currentTarget.volume === 0;
+            setMuted(isMuted);
+            setStatus(state => (state === 'muted' && !isMuted ? 'ready' : state));
           }}
         >
           <track src={filmAssets + 'en.vtt?v=6'} kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
         {status === 'muted' && (
-          <button type="button" className="listen" onClick={() => { video.current!.muted = false; }}>
+          <button type="button" className="listen" onClick={unmuteNow}>
             <Volume2 size={16} />
-            {zh ? '开启原声' : 'Sound on'}
+            {zh ? '点击开启原声' : 'Tap for sound'}
           </button>
         )}
         {(status === 'failed' || status === 'slow') && (

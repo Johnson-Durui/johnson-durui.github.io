@@ -249,11 +249,11 @@ export default function Optics(scene: Scene) {
       const { light, phase, theta, phi, trail, reduced } = active.current;
       const running = light && !reduced && now < until;
       if (running) raf = requestAnimationFrame(paint);
-      if (running && !dirty && now - previous < 1000 / 30) return;
-      time += reduced ? 0 : Math.min(64, now - previous) / 1000;
+      const dt = previous ? Math.min(50, Math.max(0, now - previous)) / 1000 : 0;
+      time += reduced ? 0 : dt;
       previous = now;
       if (dirty) {
-        const ratio = Math.min(2, Math.max(1, (canvas.clientWidth * devicePixelRatio) / 720));
+        const ratio = Math.min(3, Math.max(1, (canvas.clientWidth * (window.devicePixelRatio || 1)) / 720));
         const w = Math.round(720 * ratio);
         const h = Math.round(500 * ratio);
         if (still.width !== w || still.height !== h) {
@@ -277,7 +277,8 @@ export default function Optics(scene: Scene) {
 
     function refresh() {
       dirty = true;
-      until = performance.now() + 4200;
+      previous = performance.now();
+      until = previous + 6000;
       cancelAnimationFrame(raf);
       if (visible && !document.hidden) raf = requestAnimationFrame(paint);
     }

@@ -51,7 +51,7 @@ interface Spark {
 // How steeply the sea is seen: a ring at mid-depth is about five times wider than tall.
 const FOCAL = .5;
 /** Steps of rendering resolution to fall back through on a slow display. */
-const LEVELS = [1, .8, .64, .5];
+const LEVELS = [1, .85, .7, .55];
 const SLOW = .0235;
 const tau = Math.PI * 2;
 
@@ -193,9 +193,9 @@ export function createStage(canvas: HTMLCanvasElement, picture: TexImageSource, 
   }
 
   function size() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    // Hold the cost of the full-screen pass roughly level across displays.
-    const budget = Math.min(1, Math.sqrt(3.6e6 / (width * height * scale * scale)));
+    const scale = Math.min(window.devicePixelRatio || 1, 3);
+    // Support true native 4K UHD (3840x2160 = 8.29 MP); adaptive LEVELS protects slower GPUs.
+    const budget = Math.min(1, Math.sqrt(8.35e6 / (width * height * scale * scale)));
     canvas.width = Math.max(1, Math.round(width * scale * budget * LEVELS[level]));
     canvas.height = Math.max(1, Math.round(height * scale * budget * LEVELS[level]));
   }
@@ -239,8 +239,8 @@ export function createStage(canvas: HTMLCanvasElement, picture: TexImageSource, 
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
     const gap = now - previous;
-    // Up to 144 frames a second pass. A faster display gets every second frame.
-    if (gap < 6.5) return;
+    // Allow native 120Hz / 144Hz / 240Hz displays with exact delta-time physics.
+    if (gap < 3.5) return;
     const dt = Math.min(.05, Math.max(0, gap / 1000));
     previous = now;
     time += dt;

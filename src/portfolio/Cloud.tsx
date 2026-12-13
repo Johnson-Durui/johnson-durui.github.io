@@ -35,21 +35,23 @@ export default function Cloud(props: Props) {
     let held = false;
     let lastX = 0;
     let lastY = 0;
+    let lastDragAt = 0;
 
     function paint(now: number) {
       raf = 0;
       if (!visible || document.hidden) return;
-      if (now - previous < 9) {
+      // Support native 120Hz / 144Hz / 240Hz monitors with exact delta-time physics.
+      if (now - previous < 3.5) {
         raf = requestAnimationFrame(paint);
         return;
       }
       const { n, l, m, reduced } = scene.current;
-      const elapsed = Math.min(64, now - previous) / 1000;
+      const elapsed = Math.min(50, Math.max(0, now - previous)) / 1000;
       previous = now;
       if (!held && !reduced) {
-        if (Math.abs(velYaw) > 0.0005 || Math.abs(velPitch) > 0.0005) {
-          yaw += velYaw;
-          pitch = Math.min(1.35, Math.max(-1.35, pitch + velPitch));
+        if (Math.abs(velYaw) > 0.02 || Math.abs(velPitch) > 0.02) {
+          yaw += velYaw * elapsed;
+          pitch = Math.min(1.35, Math.max(-1.35, pitch + velPitch * elapsed));
           const damp = Math.exp(-elapsed * 5.2);
           velYaw *= damp;
           velPitch *= damp;
@@ -63,7 +65,7 @@ export default function Cloud(props: Props) {
         drawn = name;
         samples = sampleOrbital(n, l, m, canvas.clientWidth < 520 ? 9000 : 16000, seeded(n * 100 + l * 10 + m + 7));
       }
-      const ratio = Math.min(2, Math.max(1, (canvas.clientWidth * devicePixelRatio) / 720));
+      const ratio = Math.min(3, Math.max(1, (canvas.clientWidth * (window.devicePixelRatio || 1)) / 720));
       const w = Math.round(720 * ratio);
       const h = Math.round(500 * ratio);
       if (canvas.width !== w || canvas.height !== h) {
@@ -91,19 +93,23 @@ export default function Cloud(props: Props) {
       velPitch = 0;
       lastX = event.clientX;
       lastY = event.clientY;
+      lastDragAt = performance.now();
       canvas.setPointerCapture(event.pointerId);
       wake();
     }
     function drag(event: PointerEvent) {
       if (!held) return;
+      const now = performance.now();
+      const dragDt = Math.max(0.008, (now - lastDragAt) / 1000);
       const dyaw = (event.clientX - lastX) * 0.0085;
       const dpitch = (event.clientY - lastY) * 0.0065;
       yaw += dyaw;
       pitch = Math.min(1.35, Math.max(-1.35, pitch + dpitch));
-      velYaw = dyaw * 0.55;
-      velPitch = dpitch * 0.55;
+      velYaw = Math.max(-8, Math.min(8, (dyaw / dragDt) * 0.55));
+      velPitch = Math.max(-6, Math.min(6, (dpitch / dragDt) * 0.55));
       lastX = event.clientX;
       lastY = event.clientY;
+      lastDragAt = now;
     }
     function release() {
       held = false;

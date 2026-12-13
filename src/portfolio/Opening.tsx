@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, Play } from 'lucide-react';
+import { ArrowDown, Play, Volume2, VolumeX } from 'lucide-react';
 import { Water } from './Water';
 import type { Locale } from '../types/site';
 import { creditAt, cueAt, duration, filmAssets, filmFirst, filmTitle, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
@@ -33,6 +33,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const stage = useRef<HTMLElement>(null);
   const over = useRef(false);
   const resumeAt = useRef<number | null>(null);
+  const userToggledSound = useRef(false);
   const [active, setActive] = useState(0);
   const [cue, setCue] = useState<ReturnType<typeof cueAt>>();
   const [credit, setCredit] = useState<ReturnType<typeof creditAt>>();
@@ -40,6 +41,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const [finished, setFinished] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
+  const [audible, setAudible] = useState(false);
   const [painted, setPainted] = useState(false);
   const paint = useCallback(() => setPainted(true), []);
   const zh = locale === 'zh';
@@ -86,6 +88,29 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     setFinished(true);
   }
 
+  const toggleSound = useCallback(() => {
+    const video = reel.current;
+    if (!video || over.current || still) return;
+    userToggledSound.current = true;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    if (!nextMuted) video.volume = 1;
+    setAudible(!nextMuted && video.volume > 0);
+    if (video.paused && !video.ended && video.readyState >= 2) {
+      video.play().catch(() => { /* Keep current state if blocked. */ });
+    }
+  }, [still]);
+
+  useEffect(() => {
+    if (still || card || screening) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
+      if (event.key === 'm' || event.key === 'M') toggleSound();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [still, card, screening, toggleSound]);
+
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
@@ -117,6 +142,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     let visible = false;
     let timeout = 0;
     let canBegin = false;
+    let triedUnmuted = false;
     let waited = 0;
     let reached = -1;
 
@@ -139,6 +165,22 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       if (canBegin || hasBuffer(video, video.src.includes('540') ? 4 : 2)) {
         clearTimeout(timeout);
         canBegin = true;
+        if (!triedUnmuted && !userToggledSound.current) {
+          triedUnmuted = true;
+          video.muted = false;
+          video.volume = 1;
+          video.play().then(() => {
+            if (!disposed) setAudible(!video.muted && video.volume > 0);
+          }).catch(() => {
+            if (disposed || over.current) return;
+            video.muted = true;
+            setAudible(false);
+            video.play().catch(error => {
+              if (!disposed && error.name === 'NotAllowedError') finish();
+            });
+          });
+          return;
+        }
         video.play().catch(error => {
           if (!disposed && error.name === 'NotAllowedError') finish();
         });
@@ -173,8 +215,24 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   }, [screening, quiet]);
 
   const watchLabel = zh ? '观看《' + filmTitle.zh + '》' : 'Watch ' + filmTitle.en;
+  const soundLabel = audible
+    ? (zh ? '静音开场短片' : 'Mute opening film')
+    : (zh ? '开启开场短片声音' : 'Turn sound on for opening film');
+
   return (
-    <section ref={stage} className="opening" id="quantum-stage" aria-labelledby="name" data-card={card} data-still={still}>
+    <section
+      ref={stage}
+      className="opening"
+      id="quantum-stage"
+      aria-labelledby="name"
+      data-card={card}
+      data-still={still}
+      onClick={event => {
+        if (still || card) return;
+        if (event.target instanceof Element && event.target.closest('button, a')) return;
+        toggleSound();
+      }}
+    >
       <picture className="backplate" aria-hidden="true">
         <source media="(aspect-ratio < 1/1)" srcSet={filmAssets + poster + '-tall.webp'} />
         <img src={filmAssets + poster + '.webp'} width="1920" height="1080" fetchPriority="high" alt="" />
@@ -187,7 +245,14 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
           if (t) event.currentTarget.currentTime = t;
         }}
         onLoadedData={() => setReady(true)}
-        onPlaying={() => { setReady(true); setPlaying(true); }}
+        onPlaying={event => {
+          setReady(true);
+          setPlaying(true);
+          setAudible(!event.currentTarget.muted && event.currentTarget.volume > 0);
+        }}
+        onVolumeChange={event => {
+          setAudible(!event.currentTarget.muted && event.currentTarget.volume > 0);
+        }}
         onPause={() => { setPlaying(false); updateProgress(); }}
         onSeeked={updateProgress}
         onTimeUpdate={updateProgress}
@@ -196,6 +261,19 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       <div className="exposure" />
       {ready && !card && cue && <div className="film-line" data-lower={lowerCueFrames.has(cue.start)} key={cue.start} aria-hidden="true">{cue[locale]}</div>}
       {ready && !card && credit && <small className="space-credit" data-science={credit.start < 360 || credit.start === flockAt * 30}>{credit[locale]}</small>}
+      {!still && !card && (
+        <button
+          type="button"
+          className="film-sound"
+          data-audible={audible}
+          aria-pressed={audible}
+          aria-label={soundLabel}
+          onClick={toggleSound}
+        >
+          {audible ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+          <span>{audible ? (zh ? '静音' : 'Mute') : (zh ? '开启声音' : 'Sound on')}</span>
+        </button>
+      )}
       <div className="hero-content">
         <h1 id="name" lang="en">Johnson <em>Du</em></h1>
         {card && <>

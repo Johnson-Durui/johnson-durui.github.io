@@ -36,13 +36,15 @@ export default function Murmuration(props: Props) {
     let raf = 0;
     let previous = 0;
     let told = 0;
+    let lastTrail = 0;
     let visible = false;
     let hawk: [number, number] | null = null;
 
     function paint(now: number) {
       raf = 0;
       if (!visible || document.hidden) return;
-      if (now - previous < 9) {
+      // Support native 120Hz / 144Hz / 240Hz displays without dropping every second frame.
+      if (now - previous < 3.5) {
         raf = requestAnimationFrame(paint);
         return;
       }
@@ -52,13 +54,16 @@ export default function Murmuration(props: Props) {
       if (reduced) {
         for (let i = 0; i < 150; i++) flock.step(1 / 30);
       } else {
-        flock.step(Math.min(0.05, (now - previous) / 1000));
-        history.push([flock.state[0] * UNIT, -flock.state[1] * UNIT]);
-        if (history.length > 26) history.shift();
+        flock.step(Math.min(0.05, Math.max(0, (now - previous) / 1000)));
+        if (now - lastTrail >= 16) {
+          lastTrail = now;
+          history.push([flock.state[0] * UNIT, -flock.state[1] * UNIT]);
+          if (history.length > 26) history.shift();
+        }
       }
       previous = now;
 
-      const ratio = Math.min(2, Math.max(1, (canvas.clientWidth * devicePixelRatio) / 720));
+      const ratio = Math.min(3, Math.max(1, (canvas.clientWidth * (window.devicePixelRatio || 1)) / 720));
       const w = Math.round(720 * ratio);
       const h = Math.round(500 * ratio);
       if (canvas.width !== w || canvas.height !== h) {

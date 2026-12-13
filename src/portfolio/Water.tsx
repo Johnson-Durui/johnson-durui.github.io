@@ -135,7 +135,7 @@ export function Water({ zh, reduced }: { zh: boolean; reduced: boolean }) {
     const ctx = context;
     const { x, y, width, height } = button.getBoundingClientRect();
     const anchor = hint.current!.getBoundingClientRect();
-    const px = Math.min(devicePixelRatio, 2, 2048 / Math.max(width, height));
+    const px = Math.min(window.devicePixelRatio || 1, 3, 3840 / Math.max(width, height));
     if (surface.width !== Math.round(width * px) || surface.height !== Math.round(height * px)) {
       surface.width = Math.round(width * px);
       surface.height = Math.round(height * px);

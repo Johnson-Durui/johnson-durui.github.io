@@ -1921,3 +1921,33 @@ test('Companion Space showcase highlights The Other End of Light (19 tutors) and
   assert.match(labTsx, /7/, 'QShield column should accurately cite 7 zero-OpenSSL PQC engines');
   assert.match(labTsx, /FIPS 203\/204\/205|BIP-360/, 'QShield bridge should highlight NIST FIPS 203/204/205 and BIP-360');
 });
+
+test('Opening and Screening provide accessible sound controls and preserve user gesture unmuted playback', () => {
+  const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
+  const screening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Screening.tsx'), 'utf8');
+  assert.match(opening, /className="film-sound"/, 'Opening must render floating sound toggle pill');
+  assert.match(opening, /const toggleSound\b/, 'Opening must provide toggleSound handler');
+  assert.match(opening, /onVolumeChange=/, 'Opening video must sync audible state via onVolumeChange');
+  assert.match(opening, /event\.key === 'm' \|\| event\.key === 'M'/, 'Opening must support M mute/unmute hotkey');
+
+  assert.match(screening, /\buseLayoutEffect\(/, 'Screening must start playback inside useLayoutEffect to preserve user click gesture');
+  assert.match(screening, /media\.volume = 1;/, 'Screening must ensure full audible volume when unmuted');
+  assert.match(screening, /audio-btn/, 'Screening header must expose an audio toggle button');
+  assert.doesNotMatch(screening, /giveBufferTime|4400/, 'Screening must not discard user gesture activation behind a 4.4s async buffer delay');
+});
+
+test('Live WebGL and Canvas renderers unlock native 4K resolution budgets and 120Hz+ frame pacing', () => {
+  const stageTs = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'stage', 'stage.ts'), 'utf8');
+  const waterTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Water.tsx'), 'utf8');
+  const opticsTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Optics.tsx'), 'utf8');
+  const cloudTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Cloud.tsx'), 'utf8');
+  const murmurationTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Murmuration.tsx'), 'utf8');
+
+  assert.match(stageTs, /8\.35e6/, 'WebGL2 stage must support 4K (8.35 MP) pixel budget');
+  assert.doesNotMatch(stageTs, /3\.6e6/, 'WebGL2 stage must not remain capped at 3.6 MP');
+  assert.match(stageTs, /gap < 3\.5/, 'WebGL2 stage must allow native 120Hz / 144Hz / 240Hz frame pacing');
+  assert.match(waterTsx, /3840\s*\//, '2D fallback sea must support 4K (3840px) resolution');
+  assert.doesNotMatch(opticsTsx, /1000\s*\/\s*30/, 'Optics interferometer must not be throttled to 30fps');
+  assert.doesNotMatch(cloudTsx, /now - previous < 9\b/, 'Electron cloud must not skip every second frame on 120Hz displays');
+  assert.doesNotMatch(murmurationTsx, /now - previous < 9\b/, 'Boids lab must not skip every second frame on 120Hz displays');
+});
