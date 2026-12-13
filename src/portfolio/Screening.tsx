@@ -6,12 +6,13 @@ import { cuesFor, filmAssets, filmQuality, filmTitle, shotAt, shots, viewingCond
 import './screening.css';
 
 const sources = {
-  vertical: filmAssets + 'in-an-instant-vertical.mp4',
-  tall540: filmAssets + 'in-an-instant-vertical-540.mp4',
-  tall720: filmAssets + 'in-an-instant-vertical-720.mp4',
-  '540': filmAssets + 'in-an-instant-540.mp4',
-  '1080': filmAssets + 'in-an-instant.mp4',
-  '720': filmAssets + 'in-an-instant-720.mp4',
+  vertical: filmAssets + 'in-an-instant-vertical.mp4?v=7',
+  tall540: filmAssets + 'in-an-instant-vertical-540.mp4?v=7',
+  tall720: filmAssets + 'in-an-instant-vertical-720.mp4?v=7',
+  '540': filmAssets + 'in-an-instant-540.mp4?v=7',
+  '4k120': filmAssets + 'in-an-instant-4k120.mp4',
+  '1080': filmAssets + 'in-an-instant.mp4?v=7',
+  '720': filmAssets + 'in-an-instant-720.mp4?v=7',
 };
 type Quality = keyof typeof sources;
 function recommendedQuality(): Quality {
@@ -23,9 +24,10 @@ type Status = 'buffer' | 'ready' | 'muted' | 'gesture' | 'failed' | 'slow';
 export default function Screening({ locale, close, direct }: { locale: Locale; close: () => void; direct: boolean }) {
   const zh = locale === 'zh';
   const video = useRef<HTMLVideoElement>(null);
-  const previous = useRef({ time: 0, play: true, muted: false });
-  const [quality, setQuality] = useState<Quality>(recommendedQuality);
-  const selected = useRef(false);
+  const previous = useRef({ time: 0, play: true, muted: direct, volume: 1 });
+  const [quality, setQuality] = useState<Quality>(() =>
+    direct && new URLSearchParams(location.search).get('quality') === '4k120' ? '4k120' : recommendedQuality());
+  const selected = useRef(quality === '4k120');
   const vertical = quality === 'vertical' || quality === 'tall720' || quality === 'tall540';
   const [status, setStatus] = useState<Status>('buffer');
   const [captions, setCaptions] = useState(!zh);
@@ -65,8 +67,12 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
     };
     function onPlaying() {
       done();
+      resume.play = true;
       setMuted(media.muted);
       setStatus(media.muted ? 'muted' : 'ready');
+    }
+    function onPause() {
+      if (!media.error) resume.play = false;
     }
     function failure() {
       done();
@@ -76,17 +82,19 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       if (document.hidden) media.pause();
     }
     function syncScene() {
+      if (media.readyState >= media.HAVE_METADATA && !media.error) resume.time = media.currentTime;
       setActiveScene(shotAt(media.currentTime).frame);
     }
 
     media.addEventListener('loadedmetadata', seek);
     media.addEventListener('playing', onPlaying);
+    media.addEventListener('pause', onPause);
     media.addEventListener('timeupdate', syncScene);
     media.addEventListener('error', failure);
     document.addEventListener('visibilitychange', pauseWhenHidden);
 
     media.src = sources[quality];
-    media.volume = 1;
+    media.volume = resume.volume;
     media.muted = resume.muted;
     setMuted(media.muted);
 
@@ -119,6 +127,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
       done();
       media.removeEventListener('loadedmetadata', seek);
       media.removeEventListener('playing', onPlaying);
+      media.removeEventListener('pause', onPause);
       media.removeEventListener('timeupdate', syncScene);
       media.removeEventListener('error', failure);
       document.removeEventListener('visibilitychange', pauseWhenHidden);
@@ -130,10 +139,13 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
 
   function changeSource(next: Quality) {
     const media = video.current!;
+    // A failed decoder or a second switch before metadata can reset currentTime to zero.
+    const pending = media.readyState < media.HAVE_METADATA || !!media.error;
     previous.current = {
-      time: media.currentTime,
-      play: !media.paused || status === 'failed' || status === 'buffer' || status === 'slow',
+      time: pending ? previous.current.time : media.currentTime,
+      play: pending ? previous.current.play : !media.paused,
       muted: media.muted,
+      volume: media.volume,
     };
     setStatus('buffer');
     if (quality === next) setRetry(value => value + 1);
@@ -238,6 +250,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           <option value="vertical">{zh ? '竖 1080p' : '9∶16 1080p'}</option>
           <option value="tall720">{zh ? '竖 720p' : '9∶16 720p'}</option>
           <option value="tall540">{zh ? '竖 540p' : '9∶16 540p'}</option>
+          <option value="4k120">{zh ? '4K · 120 帧' : '4K · 120 fps'}</option>
           <option value="1080">1080p</option>
           <option value="720">720p</option>
           <option value="540">540p</option>
@@ -250,8 +263,8 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
           playsInline
           preload="auto"
           poster={vertical ? filmAssets + 'sky-tall.webp' : filmAssets + 'sky.webp'}
-          width={vertical ? 1080 : 1920}
-          height={vertical ? 1920 : 1080}
+          width={vertical ? 1080 : quality === '4k120' ? 3840 : 1920}
+          height={vertical ? 1920 : quality === '4k120' ? 2160 : 1080}
           aria-label={title}
           aria-describedby="scene-list"
           onVolumeChange={event => {
@@ -260,7 +273,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
             setStatus(state => (state === 'muted' && !isMuted ? 'ready' : state));
           }}
         >
-          <track src={filmAssets + 'en.vtt?v=6'} kind="subtitles" srcLang="en" label="English" default={!zh} />
+          <track src={filmAssets + 'en.vtt?v=7'} kind="subtitles" srcLang="en" label="English" default={!zh} />
         </video>
         {status === 'buffer' && <span role="status" className="preparing">{zh ? '正在缓冲…' : 'Buffering…'}</span>}
         {status === 'muted' && (
@@ -274,8 +287,13 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
             <p>
               {status === 'slow'
                 ? (zh ? '网络较慢，影片还在加载。' : 'This film is taking a while to load.')
-                : (zh ? '影片暂时无法播放。' : 'Playback is unavailable.')}
+                : quality === '4k120'
+                  ? (zh ? '4K 版暂时无法播放，需支持 AV1 解码。' : '4K playback unavailable. AV1 decoding is required.')
+                  : (zh ? '影片暂时无法播放。' : 'Playback is unavailable.')}
             </p>
+            {quality === '4k120' && (
+              <button type="button" onClick={() => changeSource('1080')}>{zh ? '切换到 1080p' : 'Switch to 1080p'}</button>
+            )}
             <button type="button" onClick={() => changeSource(quality)}>{zh ? '重试' : 'Retry'}</button>
             <a href={vertical ? sources.tall720 : sources['720']} target="_blank" rel="noreferrer">
               {zh ? '打开 720p 文件' : 'Open 720p file'}
@@ -310,7 +328,7 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
             <p>
               {zh ? '地月过境由' : 'The lunar transit was reconstructed from 14'}{' '}
               <a href="https://svs.gsfc.nasa.gov/11971/" target="_blank" rel="noreferrer">NASA/NOAA</a>
-              {zh ? ' 的 14 张卫星影像重建。极光由国际空间站拍摄，影像来自 ' : ' satellite images. Aurora footage from the International Space Station courtesy of '}
+              {zh ? ' 的 14 张卫星影像重建。从太空俯瞰极光的画面由国际空间站拍摄，影像来自 ' : ' satellite images. The view of the aurora from orbit was filmed aboard the ISS, courtesy of '}
               <a href="https://svs.gsfc.nasa.gov/31281/" target="_blank" rel="noreferrer">NASA</a>
               {zh ? '。' : '.'}
             </p>
@@ -319,8 +337,11 @@ export default function Screening({ locale, close, direct }: { locale: Locale; c
               <a href="https://www.red3d.com/cwr/boids/" target="_blank" rel="noreferrer">Craig Reynolds · Boids</a>
               {zh ? '。实拍片段选自 ' : '. Additional footage from '}
               <a href="https://www.pexels.com/" target="_blank" rel="noreferrer">Pexels</a>
-              {zh ? '。片尾摄影及许可见' : '. See photography credits and licenses in '}
-              <a href={filmAssets + 'credits.txt'} target="_blank" rel="noreferrer">{zh ? '完整署名' : 'Film credits'}</a>
+              {zh ? '。灯街与片尾摄影的作者和许可见' : '. See photography credits and licenses in '}
+              <a href={filmAssets + 'credits.txt?v=7'} target="_blank" rel="noreferrer">{zh ? '完整署名' : 'Film credits'}</a>
+            </p>
+            <p>
+              {zh ? '4K 版每秒 120 帧，动画和字幕逐帧渲染，部分实拍镜头用光流补帧。播放需要支持 AV1 解码。' : 'The 4K edition runs at 120 fps. Animation and titles were rendered frame by frame. Live footage uses motion interpolation where needed. Playback requires AV1 decoding.'}
             </p>
             <p>
               {zh ? '原创器乐配乐，无对白。管弦乐采样选自' : 'Original instrumental score, no dialogue. Orchestral samples from'}{' '}

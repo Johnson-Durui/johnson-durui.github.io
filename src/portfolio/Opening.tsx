@@ -16,10 +16,10 @@ const Stage = lazy(() => import('./Stage'));
 
 function mediaSource() {
   const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-  return filmAssets + introFile(viewingConditions(), innerWidth, resources);
+  return filmAssets + introFile(viewingConditions(), innerWidth, resources) + '?v=7';
 }
 
-const lowerCueFrames = new Set([288, 1125, 1214, 1289, 1463, 1625]);
+const lowerCueFrames = new Set([288, 942, 1125, 1214, 1289, 1463, 1625]);
 
 // Nobody can skip the film, so it must not keep a visitor waiting. After this many
 // seconds without progress in all, it gives way to the sea.
@@ -165,7 +165,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
         return;
       }
       const src = video.getAttribute('src');
-      if (src && src.endsWith('-tall.mp4') !== portrait.matches) {
+      if (src && src.split('?')[0].endsWith('-tall.mp4') !== portrait.matches) {
         starting = false;
         selectSource(video, resumeAt.current ?? video.currentTime);
         canBegin = true;

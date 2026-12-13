@@ -6,6 +6,7 @@
 }
 
 .screening header {
+  container-type: inline-size;
   gap: 16px;
   padding: 12px 76px 12px 24px;
   border-bottom: 1px solid var(--rule);
@@ -164,11 +165,40 @@
   inset: 0;
   background: rgba(8, 13, 24, 0.92);
   text-align: center;
-  display: grid;
-  place-content: center;
-  justify-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: safe center;
+  align-items: center;
+  overflow-y: auto;
   gap: 14px;
-  padding: 24px;
+  padding: 12px;
+}
+
+.film-failed p {
+  width: 100%;
+}
+
+@container (max-width: 430px) {
+  .screening h3 em,
+  .screening .subtitle span {
+    display: none;
+  }
+  .screening select {
+    padding-inline: 6px;
+  }
+}
+
+@container (max-width: 305px) {
+  .screening h3 {
+    display: none;
+  }
+  .folio .screening .subtitle {
+    padding-inline: 6px;
+  }
+  .screening select {
+    margin-left: auto;
+  }
 }
 
 .folio .film-failed button {

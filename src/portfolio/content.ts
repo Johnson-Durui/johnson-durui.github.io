@@ -20,11 +20,11 @@ export const shots = [
     line: { zh: '低温量子实验台的金色线缆逐渐清晰。氢原子的电子云展开四瓣，光点汇成一朵花，花瓣化作水母的伞。',
       en: 'Golden wires come into focus on a cryogenic quantum testbed. The four lobes of a hydrogen orbital echo the petals of a flower, then the bell of a jellyfish.' } },
   { frame: 2, firstCue: 5, start: 18, end: 28, zh: '逐浪', en: 'Drift',
-    line: { zh: '鱼群转向，鲸游向水面。冲浪者穿过浪花。海面一闪，月亮从地球前方经过。',
-      en: 'A school of fish turns. A whale rises, a surfer glides through a wave, and sunlight scatters on the sea. The Moon crosses the face of Earth.' } },
+    line: { zh: '鱼群转向，鲸游向水面。冲浪者穿过浪花。海浪涌向冰岛的雪山，几块浮冰在蓝绿色的湖水中漂过。海面一闪，月亮从地球前方经过。',
+      en: 'A school of fish turns. A whale rises and a surfer slips through a wave. Beyond the surf lie the snowy peaks of Iceland. Ice drifts on a turquoise lagoon. The sea flashes gold and the Moon crosses the face of Earth.' } },
   { frame: 3, firstCue: 6, start: 28, end: 52, zh: '转弯', en: 'The Turn',
-    line: { zh: '极光掠过地球边缘，车流穿过暮色。鸟群转弯，铅笔把飞行的弧线描在纸上。纸上的小箭头标出鸟如何让开一点空间，跟着身边的鸟一起转向。指尖落到键盘上，模拟的 2,048 只鸟迎风升起，转向远山。',
-      en: 'An aurora sweeps the horizon. Traffic crosses a bridge at dusk. As a flock turns, a pencil traces its flight path. Small arrows show how birds leave room for their neighbors and turn together. Fingers press the keys. In a simulation, 2,048 birds rise and turn toward the mountains.' } },
+    line: { zh: '极光掠过地球边缘，又在树梢上空铺开。大片雪花飘过路灯。车灯划过桥面，烟火照亮江面，灯笼下满街都是人。鸟群转弯，铅笔把飞行的弧线描在纸上。纸上的小箭头标出鸟如何让开一点空间，跟着身边的鸟一起转向。指尖落到键盘上，模拟的 2,048 只鸟迎风升起，转向远山。',
+      en: 'An aurora curls around Earth and ripples above the treetops. Large snowflakes drift past a streetlight. Cars cross a bridge. Fireworks spread over the water and crowds fill a lantern-lit street. As a flock turns, a pencil traces its flight path. Small arrows show how birds leave room for their neighbors and turn together. Fingers press the keys. In a simulation, 2,048 birds rise and turn toward the mountains.' } },
   { frame: 4, firstCue: 13, start: 52, end: 72, zh: '交给你', en: 'Yours',
     line: { zh: '手离开水面，一滴水升起，又落下。眼睛闭上，18 张照片与 9 个实拍片段随着弦乐加速闪过。三角洲的河道接上叶脉，旋转的唱片接上陶轮，手掌贴上雨中的玻璃，画面切到水里的泳者。眼睛睁开，蓝色和金色的浪头向上卷起，在天空汇成虹膜。Johnson Du 的名字和片名《' + filmTitle.zh + '》浮现。',
       en: 'A hand lifts from the surface. A drop rises and falls. The eye closes. Eighteen photographs and nine live-action glimpses flick past as the strings accelerate. The branches of a river delta match the veins of a leaf. A spinning record gives way to a potter’s wheel, and a hand against wet glass gives way to a swimmer. The eye opens. Blue and gold waves curl up into an iris in the sky. The name Johnson Du appears above the title, ' + filmTitle.en + '.' } },
@@ -39,7 +39,7 @@ export function shotAt(time: number) {
   return shots.find(shot => time < shot.end) ?? shots[shots.length - 1];
 }
 
-// Both title cards and source captions share the 30 fps picture timeline.
+// Title and credit times use 30 ticks per second, shared by both frame rates.
 export const cues = [
   { start: 55, end: 103, zh: '眨一下眼。', en: 'Blink.' },
   { start: 108, end: 181, zh: '我把这一瞬放慢了。', en: 'I slowed that instant down.' },
@@ -47,7 +47,7 @@ export const cues = [
   { start: 288, end: 360, zh: '点越密，越可能找到电子。', en: 'Look for the electron where the dots cluster.' },
   { start: 369, end: 447, zh: '我看见了花瓣。', en: 'I see petals.' },
   { start: 544, end: 615, zh: '我爱看鱼群转弯。', en: 'I love watching a school of fish turn.' },
-  { start: 942, end: 1015, zh: '天黑了。桥灯亮起来。', en: 'Dusk falls. The bridge lights up.' },
+  { start: 942, end: 1015, zh: '天黑了，人间亮了。', en: 'Night falls. The streets light up.' },
   { start: 1028, end: 1116, zh: '鸟群转弯，像水里的鱼。', en: 'Above me, birds turn just like fish.' },
   { start: 1125, end: 1209, zh: '我画下几只鸟的航线。', en: 'I sketch a few flight paths.' },
   { start: 1214, end: 1284, zh: '靠得太近，就让一让。', en: 'Leave a little room.' },
@@ -62,7 +62,7 @@ export const credits = [
   { start: 240, end: 285, zh: '低温量子实验台 · NIST', en: 'Cryogenic quantum testbed · NIST' },
   { start: 285, end: 360, zh: '氢原子 3dxy · 概率模拟', en: 'Hydrogen 3dxy · Simulation' },
   { start: 722, end: 840, zh: 'NASA/NOAA', en: 'NASA/NOAA' },
-  { start: 840, end: 936, zh: '国际空间站 · NASA', en: 'ISS · NASA' },
+  { start: 840, end: 870, zh: '国际空间站 · NASA', en: 'ISS · NASA' },
   { start: 1431, end: 1560, zh: '2,048 只鸟 · 群集模拟', en: '2,048 birds · Flocking simulation' },
 ] as const;
 

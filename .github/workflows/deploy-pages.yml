@@ -37,6 +37,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      - name: Fetch and verify the 4K cinema release
+        run: npm run film:4k
+
       - name: Typecheck and build production bundle
         run: npm run build
 

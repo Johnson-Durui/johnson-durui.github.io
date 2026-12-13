@@ -1278,7 +1278,7 @@ test('Every bilingual title is timed to the cut and the English subtitle track',
     assert.equal(cueAt((cue.end - 1) / 30), cue);
     assert.notEqual(cueAt(cue.end / 30), cue);
     const [timing, ...lines] = subtitles[index].split('\n');
-    const line = [288, 1125, 1214, 1289, 1463, 1625].includes(cue.start) ? '52%' : '64%';
+    const line = [288, 942, 1125, 1214, 1289, 1463, 1625].includes(cue.start) ? '52%' : '64%';
     assert.equal(timing, stamp(cue.start) + ' --> ' + stamp(cue.end) + ' line:' + line);
     assert.equal(lines.join(' '), cue.en);
     last = cue.end;
@@ -1296,13 +1296,17 @@ test('Science labels follow the plates and the last blink plays without text', a
   assert.equal(creditAt(12), undefined);
   assert.equal(creditAt(25).en, 'NASA/NOAA');
   assert.match(creditAt(28).en, /ISS.*NASA/);
+  assert.equal(creditAt(29), undefined);
   assert.equal(creditAt(31.2), undefined);
   assert.deepEqual([flockAt, blinkAt, irisAt, signatureAt], [47.7, 57.4, 65.8, 69]);
   assert.match(creditAt(flockAt).zh, /2,048.*群集模拟/);
   assert.equal(creditAt(52), undefined);
   assert.equal(shotAt(52), shots.at(-1));
   assert.equal(cueAt(10).zh, '点越密，越可能找到电子。');
-  assert.match(cueAt(32).zh, /桥灯/);
+  assert.equal(cueAt(32).zh, '天黑了，人间亮了。');
+  assert.match(shotAt(22).line.zh, /冰岛.*浮冰/);
+  assert.match(shotAt(32).line.zh, /极光.*雪花.*烟火.*灯笼.*满街/);
+  assert.match(shotAt(32).line.en, /aurora.*snowflakes.*Fireworks.*crowds/);
   assert.match(cueAt(35).zh, /鸟群.*转弯/);
   assert.match(cueAt(39).zh, /航线/);
   assert.match(cueAt(41).zh, /靠得太近/);
@@ -1373,7 +1377,7 @@ function mp4Boxes(bytes, start = 0, end = bytes.length) {
   return boxes;
 }
 
-function assertWebMp4(relativePath, { width, height, duration, fps, audio, title }) {
+function assertWebMp4(relativePath, { width, height, duration, fps, audio, title, codec = 'avc1' }) {
   const bytes = publicAsset(relativePath);
   const match = (boxes, type) => {
     const box = boxes.find((candidate) => candidate.type === type);
@@ -1401,7 +1405,7 @@ function assertWebMp4(relativePath, { width, height, duration, fps, audio, title
   const sampleTable = (track) => child(child(track, 'minf'), 'stbl');
   const videoTable = sampleTable(videoTrack);
   const videoEntry = child(videoTable, 'stsd').body + 8;
-  assert.equal(bytes.toString('ascii', videoEntry + 4, videoEntry + 8), 'avc1');
+  assert.equal(bytes.toString('ascii', videoEntry + 4, videoEntry + 8), codec);
   assert.deepEqual(
     [bytes.readUInt16BE(videoEntry + 32), bytes.readUInt16BE(videoEntry + 34)],
     [width, height],
@@ -1443,6 +1447,16 @@ for (const [file, width, height] of [
     assertWebMp4('media/blink/72/' + file, { width, height, duration, fps: 30, audio: true, title });
   });
 }
+
+test('The cinema release is fast-start 3840×2160 AV1 with 8,640 video samples and AAC', async t => {
+  const file = 'media/blink/72/in-an-instant-4k120.mp4';
+  if (!fs.existsSync(path.join(PROJECT_ROOT, 'public', file)) && !process.env.GITHUB_ACTIONS) {
+    return t.skip('Install the optional release with npm run film:4k');
+  }
+  const { duration, filmTitle } = await loadContent();
+  const title = filmTitle.zh + ' · ' + filmTitle.en + ' — Johnson Du';
+  assertWebMp4(file, { width: 3840, height: 2160, duration, fps: 120, audio: true, title, codec: 'av01' });
+});
 
 for (const clip of ['companion', 'apex', 'law']) {
   test('Project clip / ' + clip + ' is sized and encoded for web playback', () => {
@@ -1499,7 +1513,11 @@ test('Lab phase gates have the correct angle and a second Hadamard reads the rel
 test('Published film credits preserve the sources for the science plates and score', () => {
   const credits = publicAsset('media/blink/72/credits.txt').toString('utf8');
   const photos = credits.split(/\r?\n/).filter(line => line.startsWith('https://unsplash.com/photos/'));
-  assert.equal(new Set(photos).size, 18);
+  assert.equal(new Set(photos).size, 19);
+  assert.match(credits, /4K 120 fps/);
+  for (const id of ['29477443', '38475572', '28492331', '35629931', '38736128', 'FXzdsbhH5Dw']) {
+    assert.ok(credits.includes(id), 'Missing scene credit ' + id);
+  }
   assert.match(credits, /72\s*(秒|s).*30 fps/);
   for (const reference of ['nist.gov/image/formfactor-dilution-refrigerator', 'svs.gsfc.nasa.gov/11971/',
     'svs.gsfc.nasa.gov/31281/', 'red3d.com/cwr/boids/', 'VSCO', '3dxy', 'unsplash.com/license']) {
@@ -1532,6 +1550,20 @@ test('Cinema fits its orientation and leaves headroom on a constrained link', as
   assert.equal(choose(false, 2.8), '540');
   assert.equal(choose(false, 8, true), '540');
   assert.equal(filmQuality({ tall: false, lean: false, downlink: 12 }, 768, []), '720');
+});
+
+test('4K 120 fps is opt-in in the cinema and keeps a 1080p recovery path', async () => {
+  const { filmQuality } = await loadContent();
+  const screening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Screening.tsx'), 'utf8');
+  const opening = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Opening.tsx'), 'utf8');
+  assert.equal(filmQuality({ tall: false, lean: false, downlink: 1000 }, 3840, []), '1080');
+  assert.equal(filmQuality({ tall: true, lean: false, downlink: 1000 }, 2160, []), 'vertical');
+  assert.doesNotMatch(opening, /4k120/i);
+  assert.match(screening, /'4k120': filmAssets \+ 'in-an-instant-4k120\.mp4'/);
+  assert.match(screening, /<option value="4k120">.*4K · 120 帧.*4K · 120 fps/);
+  assert.match(screening, /direct && new URLSearchParams\(location.search\).get\('quality'\) === '4k120'/);
+  assert.match(screening, /changeSource\('1080'\)/);
+  assert.match(screening, /href=\{sources\[quality\]\} download/);
 });
 
 test('Opening starts with the still that scripts take over, including when they are disabled', async () => {

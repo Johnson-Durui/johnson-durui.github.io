@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1 --port 5190 --strictPort",
     "test": "node --test tests/site-audit.test.mjs",
+    "film:4k": "node scripts/fetch-film.mjs",
     "sync:github": "node scripts/sync-github.mjs"
   },
   "dependencies": {

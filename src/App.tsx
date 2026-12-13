@@ -16,6 +16,7 @@ export function App() {
     if (screening === 'link') {
       const url = new URL(location.href);
       url.searchParams.delete('film');
+      if (url.searchParams.get('quality') === '4k120') url.searchParams.delete('quality');
       history.replaceState(history.state, '', url);
     }
     setScreening(null);

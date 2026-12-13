@@ -1,5 +1,8 @@
 瞬息之间 / IN AN INSTANT
-Johnson Du · 72 秒 / 72 s · 30 fps
+Johnson Du · 72 秒 / 72 s · 30 fps · 4K 120 fps
+
+横屏 4K 版为 3840 × 2160，每秒 120 帧，共 8,640 帧。动画、字幕、镜头运动和近景雪花逐帧渲染。实拍素材的分辨率与帧率各异，按镜头独立调速、缩放和光流补帧。首页及其余影院版本为每秒 30 帧。
+The 4K edition runs at 3840 × 2160 and 120 fps for 8,640 frames. Animation, titles, camera moves and foreground snow were rendered at that cadence. The source footage varies in resolution and frame rate. Individual shots were retimed, scaled and interpolated with optical flow. The opening and standard cinema editions run at 30 fps.
 
 原创渲染 / ORIGINAL RENDERS
 片头海上的虹膜、粒子花和三维水滴为本片原创渲染。片头结合观星者实拍。
@@ -58,6 +61,12 @@ https://www.pexels.com/video/big-animal-swimming-underwater-10377082/
 浪筒里的冲浪者 · Surfer inside a breaking wave · Daniel Torobekov
 https://www.pexels.com/video/surfer-under-barrel-15456590/
 
+冰岛冬日海岸 · Winter coast in Iceland · Sergey Guk / Pexels
+https://www.pexels.com/video/aerial-view-of-icelandic-winter-coastline-29477443/
+
+冰川湖的浮冰 · Icebergs on a glacial lagoon · The Six / Pexels
+https://www.pexels.com/video/scenic-view-of-icebergs-in-glacial-lagoon-38475572/
+
 水面金色波光 · Golden sunlight on waves · umut izgi
 https://www.pexels.com/video/golden-sunlight-on-ocean-waves-at-sunset-38312743/
 
@@ -66,8 +75,17 @@ https://svs.gsfc.nasa.gov/31281/
 实拍连续照片制成的延时影像 / Time-lapse of consecutive ISS photographs
 https://www.nasa.gov/nasa-brand-center/images-and-media/
 
+林梢极光 · Northern lights above the trees · T Honkamies / Pexels
+https://www.pexels.com/video/northern-lights-timelapse-28492331/
+
+雪落在路灯下 · Snowfall under a streetlight · Magda Ehlers / Pexels
+https://www.pexels.com/video/winter-snowfall-on-illuminated-branches-35629931/
+
 暮色中的金色桥梁 · Golden bridge at twilight · Efrem Efre / Pexels
 https://www.pexels.com/video/aerial-view-of-city-skyline-at-twilight-41179940/
+
+江面烟花 · Fireworks on the waterfront · Chen Te / Pexels
+https://www.pexels.com/video/vibrant-fireworks-spectacle-over-urban-waterfront-38736128/
 
 椋鸟群飞 · Starling murmuration · Egor Kunovsky
 https://www.pexels.com/video/flock-of-birds-in-a-murmuration-flight-3851642/
@@ -115,10 +133,13 @@ https://www.pexels.com/video/a-close-up-of-a-hand-in-the-sunlight-4476979/
 铅笔、纸纹和三只鸟的分离与转向以程序逐帧绘制。图解说明模拟中的局部规则，航线并非实测数据。
 An original animated field sketch illustrates two local steering rules. The paths are illustrative.
 
-眨眼里的摄影 / PHOTOGRAPHS IN THE BLINK
+灯街与片尾摄影 / LANTERN STREET AND PHOTOGRAPHS IN THE BLINK
 下列摄影作品依据 Unsplash License 使用，逐幅取景、调色并剪入影片。摄影师与出镜者不为本站背书。
 Photography under the Unsplash License, reframed and graded for this film. No endorsement is implied.
 https://unsplash.com/license
+
+上海豫园的灯笼与人潮 · Lanterns and crowds in Yuyuan, Shanghai · Yiran Ding / Unsplash
+https://unsplash.com/photos/people-walking-between-establishments-with-lanterns-above-FXzdsbhH5Dw
 
 a large flock of birds flying over a body of water · Pete Godfrey / Unsplash
 https://unsplash.com/photos/a-large-flock-of-birds-flying-over-a-body-of-water-jKNR--HDA_A

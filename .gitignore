@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-ssr
+/public/media/blink/72/in-an-instant-4k120.mp4
 .env
 .env.*
 *.log
