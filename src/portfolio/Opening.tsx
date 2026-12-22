@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, Play, Volume2, VolumeX } from 'lucide-react';
+import { Rescue } from './Rescue';
 import { Water } from './Water';
 import type { Locale } from '../types/site';
-import { creditAt, cueAt, duration, filmAssets, filmFirst, filmTitle, flockAt, hasBuffer, introFile, shotAt, shots, signatureAt, viewingConditions } from './content';
+import { creditAt, cueAt, duration, filmAssets, filmFirst, filmTitle, flockAt, hasBuffer, introFile, lighterIntro, shotAt, shots, signatureAt, viewingConditions } from './content';
 
 interface Props {
   locale: Locale;
@@ -14,9 +15,9 @@ interface Props {
 // The live sea needs WebGL and its shaders. Keep them out of the first bundle.
 const Stage = lazy(() => import('./Stage'));
 
-function mediaSource() {
+function mediaSource(file?: string) {
   const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-  return filmAssets + introFile(viewingConditions(), innerWidth, resources) + '?v=7';
+  return filmAssets + (file ?? introFile(viewingConditions(), innerWidth, resources)) + '?v=7';
 }
 
 const lowerCueFrames = new Set([288, 942, 1125, 1214, 1289, 1463, 1625]);
@@ -24,6 +25,8 @@ const lowerCueFrames = new Set([288, 942, 1125, 1214, 1289, 1463, 1625]);
 // Nobody can skip the film, so it must not keep a visitor waiting. After this many
 // seconds without progress in all, it gives way to the sea.
 const patience = 10;
+// For every two of those seconds, try a smaller file and carry on from the same frame.
+const stall = 2;
 
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(n => String(n).padStart(2, '0')).join(':');
@@ -54,11 +57,11 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
   const water = <Water reduced={reduced} zh={zh} />;
   const poster = still || active === shots.length - 1 ? 'return' : 'sky';
 
-  function selectSource(video: HTMLVideoElement, time: number) {
+  function selectSource(video: HTMLVideoElement, time: number, file?: string) {
     resumeAt.current = time;
     setReady(false);
     video.preload = 'auto';
-    video.src = mediaSource();
+    video.src = mediaSource(file);
     video.load();
   }
 
@@ -147,6 +150,16 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
     let waited = 0;
     let reached = -1;
 
+    function stepDown() {
+      const file = lighterIntro[video.src.split('/').pop()!.split('?')[0]];
+      if (!file) return;
+      clearTimeout(timeout);
+      timeout = 0;
+      canBegin = false;
+      starting = false;
+      selectSource(video, resumeAt.current ?? video.currentTime, file);
+    }
+
     function startMuted() {
       video.muted = true;
       setAudible(false);
@@ -229,6 +242,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
       if (!visible || document.hidden || over.current || quiet) return;
       if (video.currentTime !== reached) reached = video.currentTime;
       else if ((waited += .5) >= patience) finish();
+      else if (reached > 0 && waited % stall === 0) stepDown();
     }, 500);
     return () => {
       disposed = true;
@@ -315,7 +329,7 @@ export function Opening({ locale, reduced, screening, watch }: Props) {
           </div>
         </>}
       </div>
-      {card && !screening && (live ? <Suspense fallback={water}><Stage zh={zh} unavailable={paint} /></Suspense> : water)}
+      {card && !screening && (live ? <Rescue fallback={water}><Suspense fallback={water}><Stage zh={zh} unavailable={paint} /></Suspense></Rescue> : water)}
     </section>
   );
 }

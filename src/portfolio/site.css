@@ -80,7 +80,8 @@ html {
   box-sizing: border-box;
 }
 
-.folio :where(h1, h2, h3, h4, p, figure, ul, ol, blockquote, dl, dd, dt) {
+/* No weight at all, so any class in a component's own stylesheet wins, whichever file loads last. */
+:where(.folio) :where(h1, h2, h3, h4, p, figure, ul, ol, blockquote, dl, dd, dt) {
   margin: 0;
   padding: 0;
 }
@@ -981,3 +982,8 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* Shown only when the page itself could not start. */
+.page-message { min-height: 100dvh; margin: 0; display: grid; place-content: center; padding: 8vw; color: #e8edf7; font: 17px/1.9 system-ui, sans-serif; text-align: center; }
+.page-message a { color: inherit; }
+.instrument-missing { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: var(--text-secondary); text-align: center; }

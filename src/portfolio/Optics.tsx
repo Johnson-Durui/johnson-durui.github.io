@@ -183,7 +183,7 @@ function bloch(g: Context, theta: number, phi: number, trail?: readonly PointAng
   axis(project(PI / 2, PI / 2, 209), 'y', '');
   axis([0, -197], '|0⟩', '|1⟩');
 
-  // Render glowing geodesic trajectory arc for the last applied unitary gate
+  // Render glowing trajectory arc of the last applied unitary gate
   if (trail && trail.length > 1) {
     g.save();
     g.beginPath();

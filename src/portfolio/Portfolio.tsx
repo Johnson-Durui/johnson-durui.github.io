@@ -369,13 +369,12 @@ function ProjectIndex({ locale }: { locale: Locale }) {
               : (filter === 'all' ? `${projects.length} public repositories` : `${visible.length} of ${projects.length} public repositories`)}
           </p>
         </div>
-        <div className="segmented-track filters" role="tablist" aria-label={zh ? '筛选项目' : 'Filter projects'}>
+        <div className="segmented-track filters" role="group" aria-label={zh ? '筛选项目' : 'Filter projects'}>
           {options.map(topic => (
             <button
               key={topic}
               type="button"
-              role="tab"
-              aria-selected={topic === filter}
+              aria-pressed={topic === filter}
               onClick={() => select(topic)}
             >
               <span>{categories[topic][locale]}</span>

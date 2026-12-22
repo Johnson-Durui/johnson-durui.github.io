@@ -215,7 +215,7 @@ test('All ./media/... asset paths in src/**/*.{ts,tsx,css} exist in public/media
       assert.equal(
         fs.existsSync(path.join(PUBLIC_MEDIA_DIR, forbiddenMedia)),
         false,
-        `Purged media file must not exist in public/media/: ${forbiddenMedia}`,
+        `${forbiddenMedia} is on the local list of files that stay at home`,
       );
     }
   }
@@ -278,10 +278,10 @@ test('No local machine paths in the source, the published files, the documents o
       localPattern = new RegExp(cfg.forbiddenContentPattern, 'gi');
     }
   }
-  const LOCAL_PATH_LEAK_REGEX = /(?:[A-F]:\\(?:Users|Gemini|Codex)\\)/gi;
-  const COMPANY_LEAK_REGEX = localPattern
-    ? new RegExp(`${localPattern.source}|${LOCAL_PATH_LEAK_REGEX.source}`, 'gi')
-    : LOCAL_PATH_LEAK_REGEX;
+  const LOCAL_PATHS = /(?:[A-F]:\\(?:Users|Gemini|Codex)\\)/gi;
+  const KEEP_AT_HOME = localPattern
+    ? new RegExp(`${localPattern.source}|${LOCAL_PATHS.source}`, 'gi')
+    : LOCAL_PATHS;
 
   const BINARY_MEDIA_EXTS = new Set([
     '.jpg',
@@ -385,8 +385,8 @@ test('No local machine paths in the source, the published files, the documents o
       const relativePath = rel(entryPath);
 
       // 1. Audit path & filename for every file and directory
-      for (const match of relativePath.matchAll(COMPANY_LEAK_REGEX)) {
-        violations.push(`[FILENAME LEAK] ${relativePath} matched "${match[0]}"`);
+      for (const match of relativePath.matchAll(KEEP_AT_HOME)) {
+        violations.push(`[file name] ${relativePath} matched "${match[0]}"`);
       }
 
       if (!fs.statSync(entryPath).isFile()) continue;
@@ -396,15 +396,15 @@ test('No local machine paths in the source, the published files, the documents o
       if (BINARY_MEDIA_EXTS.has(ext)) {
         const buf = fs.readFileSync(entryPath);
         const metaText = extractBinaryMetadataText(buf, ext);
-        for (const match of metaText.matchAll(COMPANY_LEAK_REGEX)) {
-          violations.push(`[BINARY METADATA LEAK] ${relativePath} matched "${match[0]}"`);
+        for (const match of metaText.matchAll(KEEP_AT_HOME)) {
+          violations.push(`[metadata] ${relativePath} matched "${match[0]}"`);
         }
       } else {
         // Full raw UTF-8 scan (including comments, bundled JS/CSS/HTML, SVG, Markdown, JSON)
         const rawText = fs.readFileSync(entryPath, 'utf8');
-        for (const match of rawText.matchAll(COMPANY_LEAK_REGEX)) {
+        for (const match of rawText.matchAll(KEEP_AT_HOME)) {
           const ln = lineAt(rawText, match.index ?? 0);
-          violations.push(`[CONTENT LEAK] ${relativePath}:${ln} matched "${match[0]}"`);
+          violations.push(`[content] ${relativePath}:${ln} matched "${match[0]}"`);
         }
       }
     }
@@ -1202,8 +1202,7 @@ test('Portfolio obeys strict 2-font cap, 3-size body tokens, zero warm beige sla
   const portfolioTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
   const labTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Laboratory.tsx'), 'utf8');
   assert.doesNotMatch(portfolioTsx, /className=["']project-type["']/, 'Featured works must start directly with <h3> without pre-heading kickers');
-  assert.match(portfolioTsx, /role="tablist"/, 'Project index filters should use connected segmented tablist controls');
-  assert.match(labTsx, /role="tablist"/, 'Interactive lab switcher should use connected segmented tablist controls');
+  for (const page of [portfolioTsx, labTsx]) assert.doesNotMatch(page, /role="tab/, 'Buttons that switch a view say so with aria-pressed, a tab would promise arrow keys');
 });
 
 test('The table holds six open projects, each with both languages, a live page and a described object', async () => {

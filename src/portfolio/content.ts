@@ -3,6 +3,11 @@ import type { Locale } from '../types/site';
 export const profile = 'https://github.com/Johnson-Durui';
 export const site = 'https://johnson-durui.github.io';
 export const filmAssets = './media/blink/72/';
+/** What search engines show. index.html starts with the Chinese one. */
+export const summary = {
+  zh: 'Johnson Du 的个人站。桌上放着六件东西，点哪件就打开哪件：会画图、会追问的老师，AI 写代码的收据，量子计算机打不开的锁，先关门想、再上桌谈的圆桌，差一件没问清楚的事，还有一朵住着人的压花。72 秒短片《瞬息之间》从一次眨眼开始。',
+  en: 'The personal site of Johnson Du. Six things lie on a table, and each one opens: a teacher who draws and asks back, a receipt for code an AI wrote, a lock a quantum computer cannot pick, five closed rooms round a table, the one thing you have not asked about yet, and a pressed flower with someone living in it.',
+} as const;
 export const filmTitle = { zh: '瞬息之间', en: 'In an Instant' } as const;
 
 export const nav = [
@@ -82,12 +87,15 @@ export const creditAt = (seconds: number) => lineAt(credits, seconds);
 export function initialLocale(): Locale {
   const selected = new URLSearchParams(location.search).get('lang');
   if (selected === 'en' || selected === 'zh') return selected;
-  try { return localStorage.getItem('jd.language') === 'en' ? 'en' : 'zh'; }
-  catch { return 'zh'; }
+  try {
+    const saved = localStorage.getItem('jd.language');
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch { /* Private browsing */ }
+  return navigator.languages.some(tag => /^zh\b/i.test(tag)) ? 'zh' : 'en';
 }
 
-// Every visit opens on the 72-second film, muted, and the film hands over to the
-// live sea. Set this to false to open on the sea, with the film behind its button.
+// Every visit opens on the 72-second film. It asks for sound, plays muted where the
+// browser refuses, and hands over to the live sea. Set this to false to open on the sea, with the film behind its button.
 // index.html paints the first frame before scripts load, so swap its sky plates
 // for the return plates to match.
 export const filmFirst: boolean = true;
@@ -105,12 +113,13 @@ type Transfer = Pick<PerformanceResourceTiming, 'transferSize' | 'encodedBodySiz
 // Fall back to observed transfers on a cold connection. Tiny or cached files
 // are not representative of the bandwidth available for continuous playback.
 function availableMbps(downlink: number | undefined, resources: readonly Transfer[]) {
-  let rate = downlink ?? 10;
-  for (const { transferSize, encodedBodySize, responseStart, responseEnd } of resources) {
-    if (!transferSize || encodedBodySize < 65536 || responseEnd <= responseStart) continue;
-    rate = Math.max(rate, encodedBodySize * .008 / (responseEnd - responseStart));
-  }
-  return rate;
+  const seen = resources.filter(r => r.transferSize && r.encodedBodySize >= 65536 && r.responseEnd > r.responseStart);
+  if (!seen.length) return downlink ?? 10;
+  // What was just measured beats the hint. Safari and Firefox give none, and Chrome's is an old average capped at 10.
+  // Files fetched side by side share the line, so also count them together.
+  const span = Math.max(...seen.map(r => r.responseEnd)) - Math.min(...seen.map(r => r.responseStart));
+  const together = seen.reduce((sum, r) => sum + r.encodedBodySize, 0) * .008 / span;
+  return Math.max(together, ...seen.map(r => r.encodedBodySize * .008 / (r.responseEnd - r.responseStart)));
 }
 
 type Conditions = Pick<ReturnType<typeof viewingConditions>, 'tall' | 'lean' | 'downlink' | 'conserve'>;
@@ -122,6 +131,13 @@ export function introFile({ tall, lean, conserve, downlink }: Conditions, width:
   if (lite) return 'intro-540.mp4';
   return !lean && width >= 960 && rate >= 7 ? 'intro.mp4' : 'intro-small.mp4';
 }
+
+/** The next smaller file with the same framing, for a line that turns out slower than it looked. */
+export const lighterIntro: Readonly<Record<string, string>> = {
+  'intro.mp4': 'intro-small.mp4',
+  'intro-small.mp4': 'intro-540.mp4',
+  'intro-tall.mp4': 'intro-540-tall.mp4',
+};
 
 export function is4kQuality(value: unknown): value is '4k120' | '4k120-lite' {
   return value === '4k120' || value === '4k120-lite';

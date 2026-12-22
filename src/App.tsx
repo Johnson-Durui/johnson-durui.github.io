@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Masthead } from './portfolio/Masthead';
 import { Opening } from './portfolio/Opening';
-import { filmTitle, initialLocale, is4kQuality } from './portfolio/content';
+import { filmTitle, initialLocale, is4kQuality, summary } from './portfolio/content';
 import { Portfolio } from './portfolio/Portfolio';
 import { useReducedMotion } from './engine/useReducedMotion';
 import Screening from './portfolio/Screening';
@@ -27,6 +27,7 @@ export function App() {
     document.title = screening ? filmTitle[locale] + ' · Johnson Du' : locale === 'zh'
       ? 'Johnson Du · 瞬息之间'
       : 'Johnson Du · In an Instant';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', summary[locale]);
   }, [locale, screening]);
 
   function switchLanguage() {

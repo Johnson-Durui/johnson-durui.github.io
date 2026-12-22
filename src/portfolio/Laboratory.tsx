@@ -6,6 +6,7 @@ import {
 import { levelEnergy, meanRadius, orbitalName } from '../engine/orbitals';
 import type { Locale } from '../types/site';
 import { profile, site } from './content';
+import { Rescue } from './Rescue';
 import './laboratory.css';
 
 import Optics from './Optics';
@@ -75,7 +76,7 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
   const [order, setOrder] = useState(0);
   const { probZero, probOne } = computeQuantumReadout(thetaRad, phiRad);
   const field = useRef<HTMLElement>(null);
-  // A gate sweeps the state along its geodesic. `prepared` is where the sweep ends.
+  // A gate turns the state about its axis. `prepared` is where the sweep ends.
   const prepared = useRef({ thetaRad, phiRad });
   const sweep = useRef(0);
   const [near, setNear] = useState(false);
@@ -146,13 +147,12 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
     <section className="laboratory inset" id="quantum" aria-label={title} ref={field}>
       <div className="lab-bar">
         <h2>{title}</h2>
-        <div className="segmented-track experiments" role="tablist" aria-label={zh ? '选择实验' : 'Choose experiment'}>
+        <div className="segmented-track experiments" role="group" aria-label={zh ? '选择实验' : 'Choose experiment'}>
           {experiments.map(item => (
             <button
               type="button"
-              role="tab"
               key={item.id}
-              aria-selected={view === item.id}
+              aria-pressed={view === item.id}
               onClick={() => setView(item.id)}
             >
               {item[locale]}
@@ -161,7 +161,7 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
         </div>
       </div>
 
-      <div className="experiment" role="tabpanel" aria-label={experiments.find(e => e.id === view)?.[locale]}>
+      <div className="experiment" role="group" aria-label={experiments.find(e => e.id === view)?.[locale]}>
         <div className="hypothesis" key={view}>
           {view === 'light' ? (
             <>
@@ -174,7 +174,7 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
               <p>
                 {zh
                   ? '极角 θ 决定测得 0 或 1 的概率。按一个门观察量子态沿球面轨迹旋转，也可直接拖拽布洛赫球，再测量 100 次核对玻恩概率。'
-                  : 'Polar angle θ sets the odds of 0 and 1. Apply a gate to trace its geodesic arc, drag the Bloch sphere directly, then sample 100 shots.'}
+                  : 'Polar angle θ sets the odds of 0 and 1. Apply a gate and watch the state turn, drag the Bloch sphere directly, then sample 100 shots.'}
               </p>
             </>
           ) : view === 'atom' ? (
@@ -325,6 +325,7 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
         <figure className="field">
           <div className="instrument">
             {near && (
+              <Rescue key={view} fallback={<p className="instrument-missing" role="status">{zh ? '这个实验没能加载。检查网络后刷新页面。' : 'This experiment did not load. Check your connection and refresh.'}</p>}>
               <Suspense fallback={null}>
                 {view === 'atom' ? (
                   <Cloud n={n} l={l} m={m} reduced={reduced} />
@@ -343,6 +344,7 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
                   />
                 )}
               </Suspense>
+              </Rescue>
             )}
           </div>
           <figcaption>
