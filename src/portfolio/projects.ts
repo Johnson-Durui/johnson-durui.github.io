@@ -26,14 +26,14 @@ export const projects = [
     name: text('伴学空间', 'Companion Space'),
     topic: 'learning',
     language: 'Python · React',
-    description: text('用自己的教材和课件上一对一 AI 课，含 19 位原创导师与交互白板。', 'One-to-one AI lessons built around your own textbooks, 19 original tutors, and interactive whiteboards.'),
+    description: text('装在自己电脑上的一对一课堂。交给它一份教材，19 位导师里挑一位，一页一页讲给你听。', 'A one-to-one classroom on your own computer. Hand it a textbook, pick one of 19 tutors, and go through it page by page.'),
   },
   {
     slug: 'ApexCluster',
     name: text('ApexCluster', 'ApexCluster'),
     topic: 'agents',
     language: 'TypeScript',
-    description: text('本地优先多厂商智能体指挥操作系统，在独立 Git 工作区完成并行开发与审查。', 'Local-first multi-lab agent command OS for parallel coding and split diff review in isolated worktrees.'),
+    description: text('给 AI 写的代码打一张收据，再让没写代码的那一个来验收。', 'Prints a receipt for code written by an AI, and lets another one that did not write it do the checking.'),
   },
   {
     slug: 'law-exam-atlas',
@@ -44,24 +44,24 @@ export const projects = [
   },
   {
     slug: 'QuantumVista-QShield',
-    name: text('QuantumVista + QShield', 'QuantumVista + QShield'),
+    name: text('矛与盾', 'Spear & Shield'),
     topic: 'quantum',
     language: 'C++20 · Python',
-    description: text('33 引擎纯软件 C++20 双旗舰：26 个量子仿真引擎与 7 个零 OpenSSL 抗量子密码引擎。', '33-engine pure-software C++20 suite: 26 quantum simulation and 7 zero-OpenSSL NIST/BIP-360 PQC engines.'),
+    description: text('一边是会拆锁的量子仿真器，一边是它拆不开的新锁。都用 C++20 从头写成。', 'On one side a quantum simulator that picks locks, on the other the new locks it cannot pick. Both written from scratch in C++20.'),
   },
   {
     slug: 'Cognitive-Lagrange-Point',
     name: text('认知拉格朗日点', 'Cognitive Lagrange Point'),
     topic: 'personal',
     language: 'Python',
-    description: text('拆解复杂两难选择，对比不同决策路径的长期推演与可执行行动。', 'Structure difficult trade-offs and compare long-horizon paths before committing to action.'),
+    description: text('把一个两难里还不知道的事一件件列出来，逐件假设一遍，看哪一件能让天平翻过来。', 'Lists what you do not know yet about a hard choice, supposes each thing both ways, and shows which one would tip the balance.'),
   },
   {
     slug: 'tuiyanju',
-    name: text('推演局', 'Tuiyanju'),
+    name: text('推演局', 'Deduction Room'),
     topic: 'agents',
     language: 'Python',
-    description: text('多智能体认知推演终端，通过独立暗房独白与圆桌辩论输出结构化结论。', 'Multi-agent reasoning tabletop with isolated monologues and structured roundtable debate.'),
+    description: text('几位 AI 成员先各自写下判断，谁也看不见谁，再上桌辩论。谁改了主意、为什么改，都记下来。', 'Several AI members write down their view before seeing anyone else’s, then debate. Who changed their mind, and why, stays on record.'),
   },
   {
     slug: 'Meta-Dev-Agent',
@@ -72,17 +72,17 @@ export const projects = [
   },
   {
     slug: 'viralforge-ai',
-    name: text('ViralForge AI', 'ViralForge AI'),
+    name: text('智营指挥舱', 'ViralForge'),
     topic: 'agents',
     language: 'Python',
     description: text('由七个协同角色实时编排营销战役、渠道物料与可执行方案手册。', 'Seven coordinated roles draft campaign briefs, channel assets, and execution playbooks.'),
   },
   {
     slug: 'heartfinding-2',
-    name: text('7 步寻心', 'Heartfinding'),
+    name: text('寻心', 'HeartFinding'),
     topic: 'personal',
     language: 'Python',
-    description: text('用七步结构化对话雕琢角色人格，支持导出可复用的标准角色卡。', 'Craft a consistent persona in seven guided steps and export a reusable character card.'),
+    description: text('七个问题写出一个人，画成一朵七瓣的压花。图片里带着角色卡，别的软件也能打开。', 'Seven questions write a person and press a flower of seven petals. The picture carries a character card that other apps can open.'),
   },
 ] as const satisfies readonly Project[];
 

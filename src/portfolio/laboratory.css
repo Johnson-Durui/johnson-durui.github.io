@@ -273,19 +273,24 @@
   color: var(--text-muted);
 }
 
-/* Elevated Pure-Software QuantumVista + QShield Bridge */
-.quantum-bridge {
+/* From the two beams above to the plate: the same cancelling, put to work. */
+.plate-bridge {
   border-top: 1px solid var(--rule);
   padding-top: clamp(36px, 4vw, 56px);
-  scroll-margin-top: calc(var(--head) + 28px);
   display: grid;
-  grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
-  gap: 28px clamp(28px, 4vw, 56px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px clamp(28px, 4vw, 64px);
+  align-items: center;
 }
 
-.bridge-head h3 {
-  scroll-margin-top: calc(var(--head) + 28px);
+.plate-bridge > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.plate-bridge h3 {
   font-size: var(--text-heading);
   font-weight: 600;
   line-height: 1.18;
@@ -293,67 +298,13 @@
   color: var(--text-primary);
 }
 
-.bridge-head p {
+.plate-bridge p {
   margin-top: 14px;
   font-size: var(--text-body);
   line-height: 1.72;
   color: var(--text-secondary);
   max-width: 44ch;
-}
-
-.bridge-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-}
-
-.bridge-col {
-  padding-left: 20px;
-  border-left: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bridge-col h4 {
-  font-size: var(--text-body);
-  font-weight: 650;
-  color: var(--text-primary);
-}
-
-.bridge-col p {
-  font-size: var(--text-body);
-  line-height: 1.68;
-  color: var(--text-secondary);
-}
-
-.bridge-links {
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 6px;
-}
-
-.folio .bridge-links a {
-  gap: 5px;
-  min-height: 40px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--cyan);
-  transition: color 0.18s var(--ease);
-}
-
-.bridge-col:last-child .bridge-links a {
-  color: var(--amber-soft);
-}
-
-.folio .bridge-links a:hover {
-  color: var(--text-primary);
-}
-
-@media (max-width: 1040px) {
-  .quantum-bridge {
-    grid-template-columns: 1fr;
-  }
+  text-wrap: pretty;
 }
 
 @media (max-width: 860px) {
@@ -382,9 +333,8 @@
   .instrument {
     width: min(108%, 620px);
   }
-  .bridge-grid {
+  .plate-bridge {
     grid-template-columns: 1fr;
-    gap: 24px;
   }
 }
 
@@ -400,8 +350,5 @@
   .measure-row {
     flex-wrap: wrap;
     gap: 12px;
-  }
-  .bridge-col {
-    padding-left: 16px;
   }
 }

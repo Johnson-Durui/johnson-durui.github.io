@@ -1,4 +1,4 @@
-// Refresh the stars, forks and last push dates shown in the work section and the project index.
+// Refresh the last push dates shown in the project index.
 // The page itself never calls GitHub: it reads the snapshot this script writes.
 //
 //   node scripts/sync-github.mjs
@@ -20,11 +20,7 @@ try {
   for (const slug of Object.keys(current.repos)) {
     const repo = listed.get(slug);
     if (!repo) throw new Error('Missing repository ' + slug);
-    repos[slug] = {
-      stars: repo.stargazers_count,
-      forks: repo.forks_count,
-      pushed: repo.pushed_at.slice(0, 10),
-    };
+    repos[slug] = repo.pushed_at.slice(0, 10);
   }
   await writeFile(file, JSON.stringify({ fetched: new Date().toISOString().slice(0, 10), repos }, null, 2) + '\n');
   console.log('GitHub snapshot refreshed for ' + Object.keys(repos).length + ' repositories.');

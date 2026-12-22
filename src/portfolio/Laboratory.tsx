@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, CodeXml, RotateCcw } from 'lucide-react';
 import {
   applyQuantumGate, computeQuantumReadout, gatePath, measureQubit, relativeIntensity, type QuantumGateOperator,
 } from '../engine/quantumMath';
 import { levelEnergy, meanRadius, orbitalName } from '../engine/orbitals';
 import type { Locale } from '../types/site';
-import { profile } from './content';
+import { profile, site } from './content';
 import './laboratory.css';
 
 import Optics from './Optics';
@@ -14,8 +14,6 @@ import Optics from './Optics';
 const Cloud = lazy(() => import('./Cloud'));
 const Murmuration = lazy(() => import('./Murmuration'));
 
-const repoRoot = profile + '/QuantumVista-QShield';
-const base = repoRoot + '/tree/main/';
 const degree = Math.PI / 180;
 const gates = ['H', 'X', 'Z', 'S', 'T'] as const;
 const preset = [0, 90, 180] as const;
@@ -374,48 +372,30 @@ export function Laboratory({ locale, reduced }: { locale: Locale; reduced: boole
         </figure>
       </div>
 
-      {/* Elevated Pure-Software Quantum & PQC Engineering Bridge */}
-      <div className="quantum-bridge" aria-labelledby="quantum-rd-title">
-        <div className="bridge-head">
-          <h3 id="quantum-rd-title">QuantumVista + QShield</h3>
+      <div className="plate-bridge">
+        <img
+          src="./media/table/plate.webp"
+          width="960"
+          height="480"
+          loading="lazy"
+          decoding="async"
+          alt={zh ? '一张黑色底片，光点排成一条条斜线' : 'A black photographic plate with points of light in slanted rows'}
+        />
+        <div>
+          <h3>{zh ? '光会抵消，量子比特也会' : 'Light can cancel out. So can qubits.'}</h3>
           <p>
             {zh
-              ? '浏览器实验室背后的 33 引擎纯软件 C++20 双旗舰：包含 26 个量子仿真引擎与 7 个零 OpenSSL 抗量子密码引擎。'
-              : 'The 33-engine pure-software C++20 research suite behind these browser models: 26 quantum simulation engines and 7 zero-OpenSSL post-quantum cryptography engines.'}
+              ? '拿这一点去算一把旧锁，别处都暗下去，只剩下这些亮点。它们全落在几条斜线上，斜线的斜度就是钥匙。'
+              : 'Use that to work on an old lock and everything goes dark except these points. They all fall on slanted lines, and the slope of those lines is the key.'}
           </p>
-        </div>
-        <div className="bridge-grid">
-          <div className="bridge-col">
-            <h4>{zh ? 'QuantumVista · 26 引擎纯软件量子仿真' : 'QuantumVista · 26 pure-software simulation engines'}</h4>
-            <p>
-              {zh
-                ? '基于 C++20 AVX2 与 OpenMP 打造 26 个零告警量子仿真引擎，涵盖态矢、密度矩阵、张量网络与比特币 Shor ECDLP 容错资源估算。'
-                : '26 zero-warning C++20 AVX2/OpenMP simulation engines spanning statevector, density matrix, tensor networks, and Shor ECDLP fault-tolerant resource estimation.'}
-            </p>
-            <div className="bridge-links">
-              <a href={base + '01-quantum-cloud-platform'} target="_blank" rel="noreferrer">
-                {zh ? 'QuantumVista 模块' : 'QuantumVista suite'} <ArrowUpRight size={15} />
-              </a>
-              <a href={repoRoot + '/blob/main/docs/BENCHMARK_REPORT.md'} target="_blank" rel="noreferrer">
-                {zh ? '33 引擎基准报告' : '33-engine benchmarks'} <ArrowUpRight size={15} />
-              </a>
-            </div>
-          </div>
-          <div className="bridge-col">
-            <h4>{zh ? 'QShield · 7 引擎零依赖抗量子密码' : 'QShield · 7 zero-OpenSSL PQC engines'}</h4>
-            <p>
-              {zh
-                ? '7 个零 OpenSSL 依赖 C++20 密码引擎，完整实现 NIST FIPS 203/204/205 格基与哈希签名原语及 BIP-360 抗量子迁移方案。'
-                : '7 zero-OpenSSL C++20 cryptography engines implementing NIST FIPS 203/204/205 primitives and BIP-360 quantum-resistant migration architecture.'}
-            </p>
-            <div className="bridge-links">
-              <a href={base + '02-pqc-security-platform'} target="_blank" rel="noreferrer">
-                {zh ? 'QShield 模块' : 'QShield suite'} <ArrowUpRight size={15} />
-              </a>
-              <a href={repoRoot} target="_blank" rel="noreferrer">
-                {zh ? '完整仓库与白皮书' : 'Repository & whitepaper'} <ArrowUpRight size={15} />
-              </a>
-            </div>
+          <div className="project-actions">
+            <a className="enter" href={site + '/QuantumVista-QShield/'} target="_blank" rel="noreferrer">
+              {zh ? '打开矛与盾' : 'Open Spear & Shield'} <ArrowUpRight size={16} />
+            </a>
+            <a className="source" href={profile + '/QuantumVista-QShield'} target="_blank" rel="noreferrer">
+              <CodeXml size={16} />
+              <span>{zh ? '源码' : 'Source'}</span>
+            </a>
           </div>
         </div>
       </div>

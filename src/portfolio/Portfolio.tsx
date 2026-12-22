@@ -1,24 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, ArrowUp, ArrowUpRight, CirclePlay, CodeXml, Film, Play, Star } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowUpRight, CirclePlay, CodeXml, Film, Play } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { filmTitle, profile, viewingConditions } from './content';
 import github from './github.json';
 import { categories, featured, projects, repoUrl, type Feature } from './projects';
 import { Modal } from './Modal';
 import { Laboratory } from './Laboratory';
+import { Table } from './Table';
 import './portfolio.css';
 
 type Filter = keyof typeof categories;
 const options = Object.keys(categories) as Filter[];
 
-// Stars, forks and last pushes come from a verified build-time snapshot.
-const stats = github.repos as Record<string, { stars: number; forks: number; pushed: string }>;
-const count = (value: number) => value.toLocaleString('en-US');
-
-const totals = Object.values(stats).reduce(
-  (acc, item) => ({ stars: acc.stars + item.stars, forks: acc.forks + item.forks }),
-  { stars: 0, forks: 0 },
-);
+// The day of the last push, from a snapshot taken when the site is built.
+const pushed = github.repos as Record<string, string>;
 
 function ScreenPreview({ item, loadArt, still, open, zh }: {
   item: Feature; loadArt: boolean; still: boolean; open: () => void; zh: boolean;
@@ -93,7 +88,6 @@ function Project({ item, locale, open, loadArt, still, reverse }: {
 }) {
   const zh = locale === 'zh';
   const title = item.name[locale];
-  const { stars, forks } = stats[item.slug];
   const isCompanion = item.media === 'companion';
 
   if (isCompanion) {
@@ -114,16 +108,7 @@ function Project({ item, locale, open, loadArt, still, reverse }: {
           <div className="companion-scrim" aria-hidden="true" />
           <div className="project-text companion-intro">
             <h3>{title}</h3>
-            <p className="project-meta">
-              <span>{item.type[locale]}</span>
-              {stars >= 1 && (
-                <span className="meta-stars" title={(zh ? 'GitHub 星标，统计于 ' : 'GitHub stars as of ') + github.fetched}>
-                  <Star size={14} fill="currentColor" />
-                  {count(stars)}
-                </span>
-              )}
-              {forks >= 1 && <span>{count(forks)} {zh ? '分支' : 'forks'}</span>}
-            </p>
+            <p className="project-meta">{item.type[locale]}</p>
             <p>{item.story[locale]}</p>
             <div className="project-actions">
               <a className="enter" href={item.demo} target="_blank" rel="noreferrer">
@@ -174,16 +159,7 @@ function Project({ item, locale, open, loadArt, still, reverse }: {
       </div>
       <div className="project-text">
         <h3>{title}</h3>
-        <p className="project-meta">
-          <span>{item.type[locale]}</span>
-          {stars >= 1 && (
-            <span className="meta-stars" title={(zh ? 'GitHub 星标，统计于 ' : 'GitHub stars as of ') + github.fetched}>
-              <Star size={14} fill="currentColor" />
-              {count(stars)}
-            </span>
-          )}
-          {forks >= 1 && <span>{count(forks)} {zh ? '分支' : 'forks'}</span>}
-        </p>
+        <p className="project-meta">{item.type[locale]}</p>
         <p>{item.story[locale]}</p>
         <ul className="project-points">
           {item.highlights.map(point => (
@@ -293,11 +269,15 @@ function Showroom({ locale, reduced }: { locale: Locale; reduced: boolean }) {
   return (
     <section ref={showroom} className="works inset" aria-labelledby="work-heading" id="flagships">
       <div className="spread-title">
-        <h2 id="work-heading">{zh ? '精选作品' : 'Selected work'}</h2>
+        <div>
+          <h2 id="work-heading">{zh ? '精选作品' : 'Selected work'}</h2>
+          <p className="work-intro">{zh ? '桌上放着六件东西，点哪件就打开哪件。' : 'Six things on a table. Pick one up and it opens.'}</p>
+        </div>
         <a href="#projects">
           {zh ? '浏览全部 9 个开源项目' : 'Browse all 9 projects'} <ArrowRight size={18} />
         </a>
       </div>
+      <Table locale={locale} still={still} />
       <div className="work-set">
         {featured.map((item, idx) => (
           <Project
@@ -385,8 +365,8 @@ function ProjectIndex({ locale }: { locale: Locale }) {
           <h2 id="directory-title">{zh ? '项目索引' : 'Project index'}</h2>
           <p className="directory-totals" aria-live="polite">
             {zh
-              ? `当前显示 ${visible.length} / ${projects.length} 个公开仓库 · 共 ${count(totals.stars)} 星标 · ${count(totals.forks)} 分支 · 同步于 ${github.fetched}`
-              : `Showing ${visible.length} of ${projects.length} public repositories · ${count(totals.stars)} stars · ${count(totals.forks)} forks · synced ${github.fetched}`}
+              ? (filter === 'all' ? `${projects.length} 个公开仓库` : `${projects.length} 个公开仓库中的 ${visible.length} 个`)
+              : (filter === 'all' ? `${projects.length} public repositories` : `${visible.length} of ${projects.length} public repositories`)}
           </p>
         </div>
         <div className="segmented-track filters" role="tablist" aria-label={zh ? '筛选项目' : 'Filter projects'}>
@@ -406,7 +386,6 @@ function ProjectIndex({ locale }: { locale: Locale }) {
       </div>
       <ul className="index-list">
         {visible.map((item, i) => {
-          const repo = stats[item.slug];
           return (
             <li key={item.slug} style={{ '--order': i } as CSSProperties}>
               <a href={repoUrl(item)} target="_blank" rel="noreferrer">
@@ -420,13 +399,7 @@ function ProjectIndex({ locale }: { locale: Locale }) {
                     {categories[item.topic][locale]}
                   </span>
                   <span className="index-meta">
-                    {repo.stars >= 1 && (
-                      <span className="index-stars">
-                        <Star size={13} fill="currentColor" />
-                        {count(repo.stars)}
-                      </span>
-                    )}
-                    <span>{(zh ? '更新于 ' : 'Updated ') + repo.pushed.slice(0, 7)}</span>
+                    {(zh ? '更新于 ' : 'Updated ') + pushed[item.slug].slice(0, 7)}
                   </span>
                 </span>
                 <ArrowUpRight className="index-arrow" size={20} strokeWidth={1.65} />
@@ -456,13 +429,13 @@ function Colophon({ locale, watch }: { locale: Locale; watch: () => void }) {
         <h2 id="about-title">{zh ? '关于我' : 'About me'}</h2>
         <p>
           {zh
-            ? '我是 Johnson Du。我的每个项目都从一个具体的问题开始：读到热平衡这一页，能不能直接动手调参数做实验？多个智能体共同编写软件时，怎样在独立工作区里清晰分工、彼此审查？'
-            : 'I am Johnson Du. Every project starts from a concrete question: what if you could run the thermal experiment right on the textbook page where you meet the formula? How can a team of coding agents split work cleanly across isolated worktrees and review every diff?'}
+            ? '我是 Johnson Du。看不懂的一页书、说不出口的一句话、不敢相信的一声“做完了”，我喜欢把这样的麻烦做成打开就能用的东西。'
+            : 'I am Johnson Du. A page you cannot follow, a thing nobody will say out loud, a “done” you do not quite believe: I like to turn troubles like these into things you can open and use.'}
         </p>
         <p>
           {zh
-            ? '从浏览器里的物理实验与双语短片，到 C++20 纯软件量子仿真和本地优先 AI 课堂，我喜欢把想法做成能直接运行的开源软件。代码、实验与演示都在 GitHub 上，欢迎打开试用。'
-            : 'From browser physics labs and bilingual short films to pure-software C++20 quantum engines and local-first AI classrooms, I turn questions into runnable open-source software. Every repository and interactive demo lives on GitHub.'}
+            ? '代码都公开在 GitHub 上。AI 说的话如果是录下来的，就写明是哪个模型、哪天录的。介绍里的数字，仓库里都有命令可以重算。做不到的事也写在介绍里。'
+            : 'All of the code is on GitHub. Where the words of an AI were recorded, it says which model and on which day. Every figure can be worked out again with a command in the repository, and what a project cannot do is written down too.'}
         </p>
         <a className="github-call" id="github-connect" href={profile} target="_blank" rel="noreferrer">
           GitHub <ArrowUpRight strokeWidth={1.5} />

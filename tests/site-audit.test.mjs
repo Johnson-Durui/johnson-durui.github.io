@@ -1903,25 +1903,21 @@ test('Lab gates sweep the Bloch sphere to the same state the gate gives, and sho
   assert.deepEqual(measureQubit(.25, 100, seeded(9)), measureQubit(.25, 100, seeded(9)));
 });
 
-test('Work covers play the real recordings quietly, and stars come from a build-time snapshot', async () => {
+test('Work covers play the real recordings quietly, and push dates come from a build-time snapshot', async () => {
   const { projects } = await import(
     portfolioModule('projects', [["'./content'", contentModule], ['"./content"', contentModule]])
   );
   const snapshot = JSON.parse(fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'github.json'), 'utf8'));
   assert.match(snapshot.fetched, /^20\d\d-\d\d-\d\d$/);
   assert.deepEqual(Object.keys(snapshot.repos).sort(), projects.map(({ slug }) => slug).sort());
-  for (const [slug, repo] of Object.entries(snapshot.repos)) {
-    assert.ok(Number.isInteger(repo.stars) && repo.stars >= 0, slug + ' stars');
-    assert.ok(Number.isInteger(repo.forks) && repo.forks >= 0, slug + ' forks');
-    assert.match(repo.pushed, /^20\d\d-\d\d-\d\d$/);
-  }
+  for (const [slug, day] of Object.entries(snapshot.repos)) assert.match(day, /^20\d\d-\d\d-\d\d$/, slug);
   const page = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Portfolio.tsx'), 'utf8');
   const screen = page.match(/<span className="screen">[\s\S]*?<\/span>\s*<\/>/)?.[0] ?? '';
   for (const attribute of ['muted', 'playsInline', 'preload="none"', 'aria-hidden="true"', 'tabIndex={-1}']) {
     assert.ok(screen.includes(attribute), 'Cover recordings need ' + attribute);
   }
   assert.doesNotMatch(screen, /\bcontrols\b|\bautoPlay\b/);
-  assert.doesNotMatch(page, /1,000\+/, 'The star count is no longer typed by hand');
+  assert.doesNotMatch(page, /\bstars?\b|星标/i, 'The page shows the work, not its popularity');
   // The page keeps its promise of no third-party requests.
   for (const file of ['Portfolio.tsx', 'Laboratory.tsx', 'Stage.tsx', 'Cloud.tsx', 'Murmuration.tsx']) {
     assert.doesNotMatch(fs.readFileSync(path.join(SRC_DIR, 'portfolio', file), 'utf8'), /api\.github\.com|fetch\(/);
@@ -1952,18 +1948,29 @@ test('Portfolio obeys strict 2-font cap, 3-size body tokens, zero warm beige sla
   assert.match(labTsx, /role="tablist"/, 'Interactive lab switcher should use connected segmented tablist controls');
 });
 
-test('Companion Space showcase highlights The Other End of Light (19 tutors) and Lab elevates pure-software QuantumVista + QShield', () => {
-  const projectsTs = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'projects.ts'), 'utf8');
-  assert.match(projectsTs, /光的另一端/, 'Companion Space showcase must highlight 《光的另一端》');
-  assert.match(projectsTs, /The Other End of Light/, 'Companion Space showcase must highlight The Other End of Light');
-  assert.match(projectsTs, /19 位原创导师|19 original tutors/, 'Companion Space showcase must reflect all 19 original tutors');
-
-  const labTsx = fs.readFileSync(path.join(SRC_DIR, 'portfolio', 'Laboratory.tsx'), 'utf8');
-  assert.match(labTsx, /QuantumVista \+ QShield/, 'Lab section must prominently feature the QuantumVista + QShield R&D bridge');
-  assert.match(labTsx, /33/, 'QuantumVista + QShield bridge should cite the 33 combined pure-software C++20 engines');
-  assert.match(labTsx, /26/, 'QuantumVista column should accurately cite 26 quantum simulation engines');
-  assert.match(labTsx, /7/, 'QShield column should accurately cite 7 zero-OpenSSL PQC engines');
-  assert.match(labTsx, /FIPS 203\/204\/205|BIP-360/, 'QShield bridge should highlight NIST FIPS 203/204/205 and BIP-360');
+test('The table holds six open projects, each with both languages, a live page and a described object', async () => {
+  const { projects, repoUrl } = await import(
+    portfolioModule('projects', [["'./content'", contentModule], ['"./content"', contentModule]])
+  );
+  const { things, layers, scales, sourceOf } = await import(
+    portfolioModule('things', [["'./content'", contentModule], ['"./content"', contentModule]])
+  );
+  assert.equal(things.length, 6);
+  assert.equal(layers.length, things.length + 1, 'One lamp per object, and the night');
+  const known = new Set(projects.map(repoUrl));
+  for (const thing of things) {
+    assert.ok(known.has(sourceOf(thing)), thing.slug + ' is also in the index');
+    assert.ok(thing.href.startsWith('https://johnson-durui.github.io/' + thing.slug + '/'), thing.slug + ' opens its own page');
+    for (const words of [thing.name, thing.line, thing.thing]) assert.ok(words.zh && words.en, thing.slug + ' in both languages');
+  }
+  for (const [shape, list] of Object.entries(scales)) {
+    assert.equal(list.length, layers.length, shape);
+    for (const layer of layers) {
+      const file = publicAsset('media/table/' + shape + '/' + layer + '.webp');
+      assert.equal(file.toString('ascii', 0, 4) + file.toString('ascii', 8, 12), 'RIFFWEBP', shape + '/' + layer);
+    }
+    assert.ok(publicAsset('media/table/' + shape + '.webp').length > 10000, 'A still picture for ' + shape);
+  }
 });
 
 test('Opening and Screening provide accessible sound controls and preserve user gesture unmuted playback', () => {

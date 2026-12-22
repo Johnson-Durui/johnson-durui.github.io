@@ -374,10 +374,6 @@
 }
 
 .project-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
   margin-top: 12px;
   font-size: var(--text-sm);
   font-weight: 550;
@@ -387,14 +383,6 @@
 
 .companion .project-meta {
   color: #d7d2cc;
-}
-
-.meta-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--amber-soft);
-  font-weight: 650;
 }
 
 .project-text > p:not(.project-meta) {
@@ -752,20 +740,9 @@ html:has(.viewer[open]) {
 }
 
 .index-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.index-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--amber-soft);
-  font-weight: 600;
 }
 
 .index-arrow {

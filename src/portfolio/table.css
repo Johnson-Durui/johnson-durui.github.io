@@ -1,0 +1,142 @@
+/* Six things on one table. The picture is wider than the text and fades into the page. */
+.table {
+  margin-bottom: clamp(72px, 7vw, 120px);
+}
+
+.table-stage {
+  position: relative;
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(3, 1fr);
+  aspect-ratio: 2;
+  width: min(100vw, 1640px);
+  margin-inline: calc((100% - min(100vw, 1640px)) / 2);
+  isolation: isolate;
+}
+
+.table-stage[data-shape="tall"] {
+  grid-template: repeat(3, 1fr) / repeat(2, 1fr);
+  aspect-ratio: 2 / 3;
+}
+
+.table-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000), linear-gradient(#0000, #000 7%, #000 92%, #0000);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000) intersect, linear-gradient(#0000, #000 7%, #000 92%, #0000);
+}
+
+.table-stage[data-shape="tall"] .table-picture {
+  -webkit-mask: linear-gradient(#0000, #000 5%, #000 95%, #0000);
+  mask: linear-gradient(#0000, #000 5%, #000 95%, #0000);
+}
+
+.table-picture > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.table-picture > canvas {
+  opacity: 0;
+  transition: opacity .5s var(--ease);
+}
+
+.table[data-ready="true"] .table-picture > canvas {
+  opacity: 1;
+}
+
+.table-spot {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 clamp(4px, .8vw, 12px) clamp(16px, 5.2vw, 86px);
+}
+
+.folio .table-spot > span {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  text-shadow: 0 1px 10px #05080f, 0 0 3px #05080f;
+  transition: color .3s var(--ease);
+}
+
+.folio .table-spot[data-lit="true"] > span {
+  color: var(--amber-soft);
+}
+
+.table-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(28px, 2.6vw, 44px) clamp(28px, 4vw, 72px);
+  margin-top: clamp(20px, 2vw, 32px) !important;
+  list-style: none;
+}
+
+.table-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.folio .table-open {
+  flex: 1;
+  color: var(--text-secondary);
+  transition: color .3s var(--ease);
+}
+
+.table-open strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  transition: color .3s var(--ease);
+}
+
+.table-open svg {
+  opacity: .55;
+  transition: transform .24s var(--ease), opacity .24s var(--ease);
+}
+
+.table-open span {
+  display: block;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+.table-list li[data-lit="true"] .table-open strong {
+  color: var(--amber-soft);
+}
+
+.table-list li[data-lit="true"] .table-open svg {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 1000px) {
+  .table-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .folio .table-spot > span {
+    font-size: var(--text-sm);
+  }
+
+  .table-list {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+.folio .work-intro {
+  margin-top: 10px;
+  color: var(--text-secondary);
+}
