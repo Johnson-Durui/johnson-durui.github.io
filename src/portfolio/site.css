@@ -104,8 +104,7 @@ html {
   background: none;
 }
 
-.folio :is(button, a, select, input, summary):focus-visible,
-.archive-exit:focus-visible {
+.folio :is(button, a, select, input, summary):focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
@@ -125,8 +124,7 @@ html {
   display: none !important;
 }
 
-.folio .skip,
-.archive-exit {
+.folio .skip {
   position: fixed;
   z-index: 110;
   inset: auto auto 16px 16px;
@@ -137,26 +135,6 @@ html {
   font: 600 var(--text-sm) / 1.4 var(--bodyfont);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   text-decoration: none;
-}
-
-.archive-message {
-  font: 500 18px / 1.8 var(--bodyfont);
-  padding: 11vh 9vw;
-  color: #f3f3f2;
-  background: #0b101c;
-}
-
-.archive-message a {
-  color: #b6dfff;
-}
-
-.archive-exit {
-  inset: auto auto 8px 8px;
-  padding: 8px 14px;
-  border: 1px solid rgba(10, 41, 76, 0.2);
-}
-
-.folio .skip {
   transform: translateY(200%);
   transition: transform 0.2s var(--ease);
 }
