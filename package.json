@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Johnson Du's bilingual portfolio, In an Instant and interactive physics experiments",
+  "description": "The personal site of Johnson Du: a 72-second film, a table with six projects, and a small physics lab",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1 --port 5190 --strictPort",
+    "pretest": "npm run build",
     "test": "node --test tests/site-audit.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
     "film:4k": "node scripts/fetch-film.mjs",
     "sync:github": "node scripts/sync-github.mjs"
   },
@@ -22,7 +24,11 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.1"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

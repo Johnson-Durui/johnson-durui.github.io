@@ -21,15 +21,18 @@ Further down there is a table with six things on it. Point at one and its lamp g
 ## Run it on your computer
 
 ```sh
+git clone --depth 1 https://github.com/Johnson-Durui/johnson-durui.github.io.git
+cd johnson-durui.github.io
 npm ci
 npm run dev
 ```
 
-Needs Node.js 22 or 24. The terminal shows the local address.
+Needs Node.js 22.18 or newer. Every earlier version of the film is in the history, hence `--depth 1`. The terminal shows the local address.
 
 ```sh
-npm run build   # type check, then writes dist/
-npm test        # links, media files, subtitles, formulas
+npm run build          # type check, then writes dist/
+npm test               # builds, then checks links, media files, subtitles and formulas
+npm run test:browser   # walks through the page in a real browser, needs Chrome or Edge
 ```
 
 The 4K versions of the film live in the releases. To see them locally run `npm run film:4k` first, which verifies their checksums.

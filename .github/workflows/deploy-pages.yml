@@ -1,9 +1,8 @@
-name: Deploy Personal Website to GitHub Pages
+name: Publish the site
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,60 +11,44 @@ permissions:
   id-token: write
 
 concurrency:
-  group: 'pages'
+  group: pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+          node-version: 24
+          cache: npm
+      - run: npm ci
 
       # The days of the last pushes are baked into the page. A failed request keeps the committed snapshot.
-      - name: Refresh the GitHub snapshot
-        run: npm run sync:github
+      - run: npm run sync:github
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Fetch and verify the 4K cinema release
-        run: npm run film:4k
+      # Two large versions of the film come from the release and are checked against their checksums.
+      - run: npm run film:4k
 
-      - name: Typecheck and build production bundle
-        run: npm run build
+      - run: npm run build
+      - run: node --test tests/site-audit.test.mjs
+      - run: npm run test:browser
 
-      - name: Run site & hygiene audit suite
-        run: npm test
-
-      - name: Prepare Pages .nojekyll and SPA 404 fallback
-        run: |
-          touch dist/.nojekyll
-          sed 's|<head>|<head>\n    <base href="/" />|' dist/index.html > dist/404.html
-
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: './dist'
+          path: dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v5

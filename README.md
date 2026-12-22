@@ -21,15 +21,18 @@ Johnson Du 的个人站。先是一段 72 秒的短片，从一次眨眼开始�
 ## 在自己电脑上跑
 
 ```sh
+git clone --depth 1 https://github.com/Johnson-Durui/johnson-durui.github.io.git
+cd johnson-durui.github.io
 npm ci
 npm run dev
 ```
 
-需要 Node.js 22 或 24。终端会显示本机地址。
+需要 Node.js 22.18 以上。短片的每个旧版本都在历史里，所以只取最新一层（`--depth 1`）。终端会显示本机地址。
 
 ```sh
-npm run build   # 类型检查，再输出到 dist/
-npm test        # 链接、媒体文件、字幕、公式
+npm run build          # 类型检查，再输出到 dist/
+npm test               # 先构建，再查链接、媒体文件、字幕、公式
+npm run test:browser   # 在真的浏览器里走一遍，要装有 Chrome 或 Edge
 ```
 
 4K 版短片放在 Releases 里，本地要看先运行 `npm run film:4k`，它会核对校验值。
