@@ -1952,7 +1952,7 @@ test('The table holds six open projects, each with both languages, a live page a
   const { projects, repoUrl } = await import(
     portfolioModule('projects', [["'./content'", contentModule], ['"./content"', contentModule]])
   );
-  const { things, layers, scales, sourceOf } = await import(
+  const { things, layers, scales, sourceOf, written } = await import(
     portfolioModule('things', [["'./content'", contentModule], ['"./content"', contentModule]])
   );
   assert.equal(things.length, 6);
@@ -1965,11 +1965,14 @@ test('The table holds six open projects, each with both languages, a live page a
   }
   for (const [shape, list] of Object.entries(scales)) {
     assert.equal(list.length, layers.length, shape);
-    for (const layer of layers) {
-      const file = publicAsset('media/table/' + shape + '/' + layer + '.webp');
-      assert.equal(file.toString('ascii', 0, 4) + file.toString('ascii', 8, 12), 'RIFFWEBP', shape + '/' + layer);
+    const places = [...layers.map(layer => shape + '/' + layer), ...[...written].map(layer => shape + '-en/' + layer)];
+    for (const place of places) {
+      const file = publicAsset('media/table/' + place + '.webp');
+      assert.equal(file.toString('ascii', 0, 4) + file.toString('ascii', 8, 12), 'RIFFWEBP', place);
     }
-    assert.ok(publicAsset('media/table/' + shape + '.webp').length > 10000, 'A still picture for ' + shape);
+    for (const still of [shape, shape + '-en']) {
+      assert.ok(publicAsset('media/table/' + still + '.webp').length > 10000, 'A still picture for ' + still);
+    }
   }
 });
 

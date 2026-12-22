@@ -6,10 +6,13 @@ const text = (zh: string, en: string): Translation => ({ zh, en });
 /** The order of the light layers. The night comes first, then one lamp per object. */
 export const layers = ['night', 'glass', 'receipt', 'plate', 'rooms', 'saddle', 'flower'] as const;
 
+/** The layers that show writing. They exist in two languages. */
+export const written: ReadonlySet<string> = new Set(['night', 'receipt', 'flower']);
+
 /** The brightest value of each layer, by which it was divided when it was saved. Written by the render script. */
 export const scales = {
-  wide: [1.126, .918, .787, .701, 2.2, 1.565, .881],
-  tall: [1.119, .542, .788, 2.2, 2.2, 1.577, .902],
+  wide: [1.094, 1.121, .813, .488, 2.2, 1.62, .908],
+  tall: [1.096, .85, .814, .557, 2.2, 1.558, .907],
 } as const;
 
 interface Thing {

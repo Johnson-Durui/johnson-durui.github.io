@@ -25,8 +25,8 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
     document.title = screening ? filmTitle[locale] + ' · Johnson Du' : locale === 'zh'
-      ? 'Johnson Du · 开源开发者 | AI 教育、多智能体与量子仿真'
-      : 'Johnson Du · Open Source Developer | Learning, agents and quantum simulation';
+      ? 'Johnson Du · 瞬息之间'
+      : 'Johnson Du · In an Instant';
   }, [locale, screening]);
 
   function switchLanguage() {

@@ -21,7 +21,12 @@ precision highp float;
 in vec2 at; out vec4 color;
 uniform sampler2D layers[${COUNT}];
 uniform float levels[${COUNT}];
-vec3 light(sampler2D layer) { return pow(texture(layer, at).rgb, vec3(2.2)); }
+// Where a layer is nearly black, its few steps of brightness would show as rings. A smaller copy of the layer has none.
+vec3 light(sampler2D layer) {
+  vec3 fine = texture(layer, at).rgb, even = textureLod(layer, at, 4.).rgb;
+  float peak = max(max(fine.r, even.r), max(max(fine.g, even.g), max(fine.b, even.b)));
+  return pow(mix(even, fine, smoothstep(.10, .30, peak)), vec3(2.2));
+}
 // Khronos PBR Neutral, the tone curve the picture was rendered with.
 vec3 neutral(vec3 c) {
   float low = min(c.r, min(c.g, c.b)), offset = low < .08 ? low - 6.25 * low * low : .04;

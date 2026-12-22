@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CodeXml } from 'lucide-react';
 import type { Locale } from '../types/site';
 import { createLamps, type Lamps } from './lamps';
-import { layers, scales, sourceOf, things } from './things';
+import { layers, scales, sourceOf, things, written } from './things';
 import './table.css';
 
 type Shape = keyof typeof scales;
@@ -15,9 +15,11 @@ const low = [.24, .12, .11, .25, .13, .12, .12];
 const high = [0, 2.5, 1.3, 2.3, 1.35, 1.35, 1.35];
 const only = (index: number) => low.map((level, i) => i === index + 1 ? high[i] : level);
 
-async function load(shape: Shape) {
+/** The receipt and the label of the flower are written in the language of the page. */
+async function load(shape: Shape, locale: Locale) {
   return Promise.all(layers.map(async layer => {
-    const response = await fetch(folder + shape + '/' + layer + '.webp');
+    const place = locale === 'en' && written.has(layer) ? shape + '-en' : shape;
+    const response = await fetch(folder + place + '/' + layer + '.webp');
     if (!response.ok) throw new Error('Missing light layer ' + layer);
     return createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' });
   }));
@@ -28,6 +30,7 @@ export function Table({ locale, still }: { locale: Locale; still: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const lamps = useRef<Lamps | null>(null);
+  const arrived = useRef(still);
   const [lit, setLit] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [shape, setShape] = useState<Shape>(() => matchMedia('(max-width: 740px)').matches ? 'tall' : 'wide');
@@ -42,15 +45,14 @@ export function Table({ locale, still }: { locale: Locale; still: boolean }) {
   useEffect(() => {
     let gone = false;
     let timers: number[] = [];
-    let arrived = still;
     setReady(false);
 
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
-      load(shape).then(pictures => {
+      load(shape, locale).then(pictures => {
         if (gone) return;
-        lamps.current = createLamps(canvas.current!, pictures, scales[shape], still ? resting : dark, () => setReady(false));
+        lamps.current = createLamps(canvas.current!, pictures, scales[shape], arrived.current ? resting : dark, () => setReady(false));
         if (!lamps.current) return;
         setReady(true);
         seen.observe(canvas.current!);
@@ -60,8 +62,8 @@ export function Table({ locale, still }: { locale: Locale; still: boolean }) {
     // The first time the table comes into view, the lamps go on one after another.
     const seen = new IntersectionObserver(([entry]) => {
       lamps.current?.play(entry.isIntersecting);
-      if (arrived || entry.intersectionRatio < .45) return;
-      arrived = true;
+      if (arrived.current || entry.intersectionRatio < .45) return;
+      arrived.current = true;
       timers = things.map((_, i) => window.setTimeout(() => {
         lamps.current?.aim(dark.map((level, k) => k === 0 ? resting[0] : k <= i + 1 ? resting[k] : level));
       }, 220 + i * 190));
@@ -76,7 +78,7 @@ export function Table({ locale, still }: { locale: Locale; still: boolean }) {
       lamps.current?.destroy();
       lamps.current = null;
     };
-  }, [shape, still]);
+  }, [shape, locale]);
 
   useEffect(() => {
     if (!ready) return;
@@ -101,9 +103,9 @@ export function Table({ locale, still }: { locale: Locale; still: boolean }) {
       <div className="table-stage" data-shape={shape}>
         <div className="table-picture">
           <img
-            src={folder + shape + '.webp'}
-            width={shape === 'wide' ? 1800 : 960}
-            height={shape === 'wide' ? 900 : 1440}
+            src={folder + shape + (zh ? '' : '-en') + '.webp'}
+            width={shape === 'wide' ? 2000 : 1000}
+            height={shape === 'wide' ? 1000 : 1500}
             loading="lazy"
             decoding="async"
             alt={(zh ? '月光下的桌面，放着六件东西：' : 'Six things on a moonlit table: ')

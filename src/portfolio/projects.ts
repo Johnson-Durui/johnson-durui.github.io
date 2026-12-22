@@ -40,7 +40,7 @@ export const projects = [
     name: text('法硕真题关系网', 'Law Exam Atlas'),
     topic: 'learning',
     language: 'JavaScript',
-    description: text('零依赖离线法硕知识图谱，从一道错题追踪 1,579 道历年真题与 80 个核心考点。', 'Zero-dependency offline legal knowledge graph tracing 1,579 exam questions across 80 core concepts.'),
+    description: text('从一道错题出发，找到历年考过的同类题。1,579 道真题、80 个考点，断网也能用。', 'Starts from one wrong answer and finds the similar questions of past years. 1,579 questions, 80 concepts, works offline.'),
   },
   {
     slug: 'QuantumVista-QShield',
@@ -68,14 +68,14 @@ export const projects = [
     name: text('Meta-Dev-Agent', 'Meta-Dev-Agent'),
     topic: 'agents',
     language: 'Python',
-    description: text('模拟产品、研发与测试之间的多角色交接，内置 AST 沙箱与自愈验证。', 'Model product, engineering, and QA handoffs with AST sandboxing and self-healing checks.'),
+    description: text('几个 AI 角色接力写代码，写完自己测，测出错自己改。', 'Several AI roles write code in relay, test it themselves and mend what fails.'),
   },
   {
     slug: 'viralforge-ai',
     name: text('智营指挥舱', 'ViralForge'),
     topic: 'agents',
     language: 'Python',
-    description: text('由七个协同角色实时编排营销战役、渠道物料与可执行方案手册。', 'Seven coordinated roles draft campaign briefs, channel assets, and execution playbooks.'),
+    description: text('给它一个卖点和一笔预算，七个角色接力写出各渠道文案、预算分配和投放日程。', 'Give it a selling point and a budget. Seven roles take turns writing the copy, splitting the budget and planning the launch.'),
   },
   {
     slug: 'heartfinding-2',
