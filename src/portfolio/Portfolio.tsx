@@ -42,7 +42,7 @@ function ScreenPreview({ item, loadArt, still, open, zh }: {
       className="cover"
       type="button"
       onClick={open}
-      aria-label={(zh ? '观看操作实录与架构 · ' : 'Watch demo & architecture · ') + title}
+      aria-label={(zh ? '看一段录像 · ' : 'Watch a clip · ') + title}
     >
       {loadArt && <>
         {!isCompanion && (
@@ -140,10 +140,10 @@ function Project({ item, locale, open, loadArt, still, reverse }: {
             <div className="brief-links">
               <button className="text-action" type="button" onClick={open}>
                 <CirclePlay size={16} />
-                {zh ? '查看操作实录与架构' : 'Replay & architecture'}
+                {zh ? '看这一段' : 'Watch this clip'}
               </button>
               <a className="text-action" href={item.extra} target="_blank" rel="noreferrer">
-                {zh ? '前往双语影院与光学实验' : 'Open film & optics lab'} <ArrowUpRight size={15} />
+                {zh ? '去看短片，动手试折射' : 'The film and its optics experiments'} <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
@@ -172,7 +172,7 @@ function Project({ item, locale, open, loadArt, still, reverse }: {
           </a>
           <button className="text-action" type="button" onClick={open}>
             <CirclePlay size={16} />
-            {zh ? '实录与架构' : 'Replay'}
+            {zh ? '看这一段' : 'Watch this clip'}
           </button>
           <a className="source" href={repoUrl(item)} target="_blank" rel="noreferrer">
             <CodeXml size={16} />

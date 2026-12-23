@@ -460,7 +460,7 @@ test('Homepage lists nine public repositories and the verified featured experien
   assert.deepEqual(projects.map(repoUrl).sort(), slugs.map((slug) => 'https://github.com/Johnson-Durui/' + slug));
   const origin = 'https://johnson-durui.github.io';
   const entries = new Map([
-    ['Companion-Space', ['/Companion-Space/demo/', '/Companion-Space/film/?play=1']],
+    ['Companion-Space', ['/Companion-Space/', '/Companion-Space/film/?play=1']],
     ['ApexCluster', ['/ApexCluster/', '/ApexCluster/demo-project/']],
     ['law-exam-atlas', ['/law-exam-atlas/', '/law-exam-atlas/study/']],
   ]);
@@ -720,10 +720,10 @@ for (const file of ['in-an-instant-4k120.mp4', 'in-an-instant-4k120-lite.mp4']) 
   });
 }
 
-for (const clip of ['companion', 'apex', 'law']) {
+for (const [clip, duration] of [['companion', 24], ['apex', 6.5], ['law', 6.5]]) {
   test('Project clip / ' + clip + ' is sized and encoded for web playback', () => {
     assertWebMp4('media/work/' + clip + '.mp4', {
-      width: 1280, height: 720, duration: 6.5, fps: 24, audio: false,
+      width: 1280, height: 720, duration, fps: 24, audio: false,
     });
   });
 }
