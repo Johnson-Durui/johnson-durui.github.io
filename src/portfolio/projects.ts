@@ -58,7 +58,7 @@ export const projects = [
   },
   {
     slug: 'tuiyanju',
-    name: text('推演局', 'Deduction Room'),
+    name: text('推演局', 'Tuiyanju'),
     topic: 'agents',
     language: 'Python',
     description: text('几位 AI 成员先各自写下判断，谁也看不见谁，再上桌辩论。谁改了主意、为什么改，都记下来。', 'Several AI members write down their view before seeing anyone else’s, then debate. Who changed their mind, and why, stays on record.'),

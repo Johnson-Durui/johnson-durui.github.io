@@ -51,7 +51,7 @@ export const things: readonly Thing[] = [
   },
   {
     slug: 'tuiyanju',
-    name: text('推演局', 'Deduction Room'),
+    name: text('推演局', 'Tuiyanju'),
     line: text('有些话，上了桌就没人说了。先让每个人关起门来想，再请他们坐到一起。',
       'Some things go unsaid once everyone is at the table. So let each one think behind a closed door first.'),
     thing: text('纸模型：五个亮着灯的小房间围着一张圆桌', 'a card model of five lit rooms around one table'),
@@ -59,7 +59,7 @@ export const things: readonly Thing[] = [
   },
   {
     slug: 'Cognitive-Lagrange-Point',
-    name: text('认知拉格朗日点', 'Lagrange Point'),
+    name: text('认知拉格朗日点', 'Cognitive Lagrange Point'),
     line: text('你纠结的，往往只差一件没问清楚的事。它帮你找出是哪一件。',
       'A hard choice often hangs on one thing you have not asked about yet. This finds out which.'),
     thing: text('一颗钢珠停在两个深坑之间的山脊上', 'a steel ball resting on the ridge between two wells'),
