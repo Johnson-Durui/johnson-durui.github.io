@@ -720,7 +720,7 @@ for (const file of ['in-an-instant-4k120.mp4', 'in-an-instant-4k120-lite.mp4']) 
   });
 }
 
-for (const [clip, duration] of [['companion', 24], ['apex', 6.5], ['law', 6.5]]) {
+for (const [clip, duration] of [['companion', 24], ['apex', 9], ['law', 6.5]]) {
   test('Project clip / ' + clip + ' is sized and encoded for web playback', () => {
     assertWebMp4('media/work/' + clip + '.mp4', {
       width: 1280, height: 720, duration, fps: 24, audio: false,

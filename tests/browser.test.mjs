@@ -129,7 +129,7 @@ test('The page speaks the language of the browser until the visitor chooses', as
 
 test('A recording opens and closes from the keyboard, and the focus comes back', async () => {
   const { page, leave } = await visit('#flagships');
-  const opener = page.locator('.project .text-action').filter({ hasText: /实录/ }).first();
+  const opener = page.locator('.project .text-action').filter({ hasText: '看这一段' }).first();
   await opener.focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('dialog[open]');

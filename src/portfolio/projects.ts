@@ -61,7 +61,7 @@ export const projects = [
     name: text('推演局', 'Tuiyanju'),
     topic: 'agents',
     language: 'Python',
-    description: text('几位 AI 成员先各自写下判断，谁也看不见谁，再上桌辩论。谁改了主意、为什么改，都记下来。', 'Several AI members write down their view before seeing anyone else’s, then debate. Who changed their mind, and why, stays on record.'),
+    description: text('把一件有争议的事交给几个各有得失的人：先关起门来各说各的，再坐到一张桌上说，散场后单独再问一遍。你会看见桌上缺了哪一块。', 'Puts a contested question to a few people who each stand to gain or lose: first behind closed doors, then at one table, then alone again. You see what the table never heard.'),
   },
   {
     slug: 'Meta-Dev-Agent',
@@ -142,10 +142,10 @@ export const featured = [
     action: text('看它打印', 'Watch it print'),
     extra: site + '/ApexCluster/workbench.html',
     extraAction: text('试用工作台', 'Try the workbench'),
-    shot: text('它说全部通过，实测 5 项没过', '“All tests pass.” Five did not'),
+    shot: text('它说全部通过，收据盖上“退回”', '“All 30 tests pass.” Stamped: sent back'),
     transcript: text(
-      '收据一行一行印出来：它说 30 项测试全部通过，实测 25 过，5 败，盖上“退回”。改好以后再印一张，盖上“通过”。这是写好的示例，没有调用模型。',
-      'The receipt comes out line by line. The AI said that all 30 tests pass; 25 passed and 5 failed, so it is stamped and sent back. After the repair a second one is printed and passes. A scripted example, no model was called.',
+      '收据一行一行印出来：它说 30 项测试全部通过，实测 28 过、2 败，类型检查也没过，盖上“退回”。网页上接着会印出改好以后的第二张。这是写好的示例，没有调用模型。',
+      'The receipt comes out line by line: the AI said that all 30 tests pass, yet 28 passed, 2 failed and the type check failed too, so it is stamped and sent back. On the page a second receipt follows after the repair. A scripted example, no model was called.',
     ),
     highlights: [
       {
