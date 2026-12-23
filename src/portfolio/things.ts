@@ -31,7 +31,7 @@ export const things: readonly Thing[] = [
     line: text('把你看不懂的那一页，交给一位会画图、会追问、会记得你哪里没懂的老师。',
       'Hand the page you are stuck on to a teacher who draws, asks back, and remembers what you did not get.'),
     thing: text('一支铅笔斜插在水杯里，看上去折断了', 'a pencil that looks broken in a glass of water'),
-    href: site + '/Companion-Space/demo/',
+    href: site + '/Companion-Space/',
   },
   {
     slug: 'ApexCluster',
