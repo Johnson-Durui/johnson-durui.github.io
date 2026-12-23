@@ -461,7 +461,7 @@ test('Homepage lists nine public repositories and the verified featured experien
   const origin = 'https://johnson-durui.github.io';
   const entries = new Map([
     ['Companion-Space', ['/Companion-Space/', '/Companion-Space/film/?play=1']],
-    ['ApexCluster', ['/ApexCluster/', '/ApexCluster/demo-project/']],
+    ['ApexCluster', ['/ApexCluster/', '/ApexCluster/workbench.html']],
     ['law-exam-atlas', ['/law-exam-atlas/', '/law-exam-atlas/study/']],
   ]);
   assert.equal(featured.length, entries.size);
