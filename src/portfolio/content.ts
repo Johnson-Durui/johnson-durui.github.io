@@ -5,8 +5,8 @@ export const site = 'https://johnson-durui.github.io';
 export const filmAssets = './media/blink/72/';
 /** What search engines show. index.html starts with the Chinese one. */
 export const summary = {
-  zh: 'Johnson Du 的个人站。桌上放着六件东西，点哪件就打开哪件：会画图、会追问的老师，AI 写代码的收据，量子计算机打不开的锁，先关门想、再上桌谈的圆桌，差一件没问清楚的事，还有一朵住着人的压花。72 秒短片《瞬息之间》从一次眨眼开始。',
-  en: 'The personal site of Johnson Du. Six things lie on a table, and each one opens: a teacher who draws and asks back, a receipt for code an AI wrote, a lock a quantum computer cannot pick, five closed rooms round a table, the one thing you have not asked about yet, and a pressed flower with someone living in it.',
+  zh: 'Johnson Du 的个人站。桌上放着六件东西，点哪件就打开哪件：会画图、会追问的老师，AI 写代码的收据，量子计算机打不开的锁，先关门想、再上桌谈的圆桌，一道推一下就可能翻过来的难题，还有一朵住着人的压花。72 秒短片《瞬息之间》从一次眨眼开始。',
+  en: 'The personal site of Johnson Du. Six things lie on a table, and each one opens: a teacher who draws and asks back, a receipt for code an AI wrote, a lock a quantum computer cannot pick, five closed rooms round a table, a hard choice that one fact can turn around, and a pressed flower with someone living in it.',
 } as const;
 export const filmTitle = { zh: '瞬息之间', en: 'In an Instant' } as const;
 

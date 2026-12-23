@@ -60,8 +60,8 @@ export const things: readonly Thing[] = [
   {
     slug: 'Cognitive-Lagrange-Point',
     name: text('认知拉格朗日点', 'Cognitive Lagrange Point'),
-    line: text('你纠结的，往往只差一件没问清楚的事。它帮你找出是哪一件。',
-      'A hard choice often hangs on one thing you have not asked about yet. This finds out which.'),
+    line: text('拿不定主意的时候，问清一件事，答案就可能翻过来。它帮你找出该先问哪一件。',
+      'One fact can turn a hard choice around. This finds out which one to ask about first.'),
     thing: text('一颗钢珠停在两个深坑之间的山脊上', 'a steel ball resting on the ridge between two wells'),
     href: site + '/Cognitive-Lagrange-Point/',
   },
