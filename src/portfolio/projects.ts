@@ -33,7 +33,7 @@ export const projects = [
     name: text('ApexCluster', 'ApexCluster'),
     topic: 'agents',
     language: 'TypeScript',
-    description: text('给 AI 写的代码打一张收据，再让没写代码的那一个来验收。', 'Prints a receipt for code written by an AI, and lets another one that did not write it do the checking.'),
+    description: text('多智能体协作编程工作台：不同厂商的模型在隔离副本里分工写代码、换另一家交叉审查，并在干净环境重跑测试、打出收据。', 'Multi-agent coding workbench: models from different vendors split work in isolated worktrees, cross-review across vendors, and print a clean-room test receipt.'),
   },
   {
     slug: 'law-exam-atlas',
@@ -132,11 +132,11 @@ export const featured = [
     ...projects[1],
     anchor: 'flagship-apex-cluster',
     media: 'apex',
-    type: text('AI 写的代码，要有收据', 'Receipts for AI-written code'),
+    type: text('多智能体协作编程工作台', 'Multi-agent coding workbench'),
     stack: 'TypeScript · Node.js · Git · MIT',
     story: text(
-      'AI 说做完了，测试全部通过。ApexCluster 不听它怎么说：把代码原样复制到一个干净的地方，重跑检查，再打印一张收据。跑了什么，结果怎样，都在纸上。没过，就退回去改。',
-      'The AI says it is done and every test passes. ApexCluster does not take its word for it: it copies the code to a clean place, runs the checks again and prints a receipt. What ran and what came out is on the paper. If it failed, it goes back.',
+      '不同厂商的模型在各自隔离的副本里分工写代码，写的和审的不能是同一家。每次交活，ApexCluster 不听模型自己怎么说：把代码原样复制到干净地方重跑检查，再打印一张收据。跑了什么、结果怎样都在纸上，没过就退回去改。',
+      'Models from different vendors split coding work in isolated worktrees, and the writer never checks its own code. On every handoff, ApexCluster does not take the AI\'s word for it: it copies the code to a clean place, runs the checks again, and prints a receipt. If a check fails, the work goes back.',
     ),
     demo: site + '/ApexCluster/',
     action: text('看它打印', 'Watch it print'),

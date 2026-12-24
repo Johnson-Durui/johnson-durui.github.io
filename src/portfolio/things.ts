@@ -36,8 +36,8 @@ export const things: readonly Thing[] = [
   {
     slug: 'ApexCluster',
     name: text('ApexCluster', 'ApexCluster'),
-    line: text('AI 说“测试全过了”。请它出示收据：谁写的、谁验的、跑了什么、结果如何。',
-      'The AI says every test passed. Ask for the receipt: who wrote it, who checked it, what ran, what came out.'),
+    line: text('多智能体协作编程工作台：不同厂商的模型在隔离副本里分工写代码、换另一家交叉审查，并在干净环境重跑测试、打出收据。',
+      'Multi-agent coding workbench: models from different vendors split work in isolated worktrees, cross-review across vendors, and print a clean-room test receipt.'),
     thing: text('一张热敏纸收据', 'a till receipt'),
     href: site + '/ApexCluster/',
   },
